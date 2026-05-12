@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Copiloto Nutricional — Filipe Alves</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f5f0;--bg2:#fff;--bg3:#f0ede8;
+  --border:#e2ddd8;--border2:#d0cbc5;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --green:#1a4a36;--green2:#2d6a4f;--green3:#52b788;--green4:#a5d6a7;
+  --nav:#111d11;--nav2:#1a2e1a;
+  --red:#c0392b;--orange:#e06b4a;--yellow:#d4a017;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh}
+
+/* HEADER */
+#header{background:var(--nav);padding:10px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+#logo{width:34px;height:34px;background:linear-gradient(135deg,var(--green3),var(--green2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+#header-title{color:var(--green4);font-family:'Playfair Display',serif;font-size:16px;font-weight:500}
+#header-sub{color:#3d6b45;font-size:10px;margin-top:1px}
+#api-key-section{margin-left:auto;display:flex;align-items:center;gap:8px}
+#api-input{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 10px;color:#e8f5e9;font-size:11px;width:260px;outline:none;font-family:inherit}
+#api-input::placeholder{color:rgba(255,255,255,0.3)}
+#api-save{background:rgba(82,183,136,0.2);border:1px solid rgba(82,183,136,0.4);border-radius:6px;padding:6px 12px;color:#81c784;cursor:pointer;font-size:10px;font-family:inherit}
+#api-save:hover{background:rgba(82,183,136,0.3)}
+#api-status{font-size:10px;color:#81c784}
+
+/* LAYOUT */
+#app{display:flex;height:calc(100vh - 56px)}
+
+/* NAV */
+#nav{width:200px;min-width:200px;background:var(--nav);display:flex;flex-direction:column;overflow:hidden;border-right:1px solid rgba(255,255,255,0.05)}
+#nsrch{margin:8px 10px;padding:6px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:#e8f5e9;font-size:11px;outline:none;font-family:inherit;width:calc(100% - 20px)}
+#nsrch::placeholder{color:rgba(255,255,255,0.25)}
+#nadd{margin:0 10px 8px;padding:7px;background:rgba(82,183,136,0.15);border:1px solid rgba(82,183,136,0.3);border-radius:6px;color:#81c784;font-size:11px;cursor:pointer;width:calc(100% - 20px);font-family:inherit;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px}
+#nadd:hover{background:rgba(82,183,136,0.25)}
+#plist{flex:1;overflow-y:auto;padding:4px 8px}
+#plist::-webkit-scrollbar{width:3px}
+#plist::-webkit-scrollbar-thumb{background:#2d5a3d;border-radius:2px}
+.pi{padding:8px 10px;border-radius:6px;cursor:pointer;margin-bottom:2px;transition:background 0.15s}
+.pi:hover{background:rgba(255,255,255,0.06)}
+.pi.act{background:rgba(82,183,136,0.15);border:1px solid rgba(82,183,136,0.25)}
+.pn{color:#c8e6c9;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm{color:#4a7c5a;font-size:9px;margin-top:2px}
+.pe{color:#3d5c40;font-size:10px;text-align:center;padding:20px 10px;line-height:1.7}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* TABS */
+#tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{padding:10px 16px;font-size:11px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;font-weight:500;transition:all 0.15s}
+.tab.on{color:var(--green2);border-bottom-color:var(--green2)}
+.tab:hover:not(.on){background:var(--bg3);color:var(--text)}
+.panel{flex:1;overflow:hidden;display:none;flex-direction:column}
+.panel.on{display:flex}
+
+/* STABS */
+#stabs{display:flex;background:var(--bg3);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
+#stabs::-webkit-scrollbar{height:0}
+.stab{padding:7px 14px;font-size:10px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.stab.on{color:var(--green2);border-bottom-color:var(--green3)}
+.stab:hover:not(.on){color:var(--text)}
+
+/* IMC CARD */
+#icard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:12px 16px 0;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+#icard.on{display:block}
+#itop{display:flex;align-items:center;gap:12px}
+#ival{font-size:28px;font-weight:600;line-height:1;font-family:'Playfair Display',serif}
+#icls{font-size:12px;font-weight:600}
+#isub{font-size:10px;color:var(--text3);margin-top:2px}
+#ibar{margin-top:10px;height:6px;border-radius:3px;background:linear-gradient(to right,#4a90d9 0%,#52b788 18%,#52b788 35%,#f0b429 55%,#e06b4a 75%,#c0392b 100%);position:relative}
+#imk{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #333;transform:translateX(-50%);transition:left 0.4s;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+
+/* FORM */
+.fsc{flex:1;overflow-y:auto;padding:16px}
+.fsc::-webkit-scrollbar{width:4px}
+.fsc::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.st{font-size:9px;font-weight:600;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;margin-top:16px}
+.st:first-child{margin-top:0}
+.g1{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.fw label{font-size:10px;color:var(--text2);display:block;margin-bottom:3px;font-weight:500}
+.fw input,.fw select,.fw textarea{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12px;background:var(--bg2);color:var(--text);outline:none;font-family:inherit;transition:border-color 0.15s}
+.fw input:focus,.fw select:focus,.fw textarea:focus{border-color:var(--green3)}
+.fw textarea{resize:none;line-height:1.5}
+
+/* DOBRAS */
+#bccard{background:linear-gradient(135deg,#f0f9f4,#e8f5ee);border:1px solid #c8e6c9;border-radius:10px;padding:12px 14px;margin:10px 0;display:none}
+#bccard.on{display:block}
+.bcg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.bci{text-align:center;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.bcv{font-size:16px;font-weight:600;color:var(--text);font-family:'Playfair Display',serif}
+.bcl{font-size:8px;color:var(--text3);margin-top:2px;font-weight:500}
+
+/* SBAR */
+.sbar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg2)}
+.bs{background:var(--green2);border:none;border-radius:7px;padding:8px 16px;color:#fff;cursor:pointer;font-size:11px;font-family:inherit;font-weight:600;transition:background 0.15s}
+.bs:hover{background:var(--green)}
+.bsc{background:none;border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text2);cursor:pointer;font-size:11px;font-family:inherit}
+.bsc:hover{background:var(--bg3)}
+.bdel{background:none;border:1px solid #f9c5c5;border-radius:7px;padding:8px 12px;color:var(--red);cursor:pointer;font-size:11px;font-family:inherit;margin-left:auto}
+
+/* CHAT */
+#qbar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;background:var(--bg3)}
+#qbar::-webkit-scrollbar{height:0}
+.qa{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:10px;color:var(--text2);cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:500;transition:all 0.15s}
+.qa:hover{background:var(--green4);border-color:var(--green3);color:var(--green)}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+#msgs::-webkit-scrollbar{width:4px}
+#msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.mr{display:flex;gap:8px;align-items:flex-start}
+.mr.u{flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:2px}
+.av.b{background:var(--green);color:var(--green4)}
+.av.u{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.bub{max-width:75%;padding:10px 14px;font-size:12px;line-height:1.65;border-radius:14px}
+.bub.b{background:var(--bg2);color:var(--text);border-radius:4px 14px 14px 14px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.bub.u{background:var(--nav2);color:#e8f5e9;border-radius:14px 4px 14px 14px}
+.bub ul{margin:4px 0 4px 16px}.bub li{margin:2px 0}
+#trow{display:none;gap:8px;align-items:center;padding:0 14px 6px}
+#trow.on{display:flex}
+#typ{display:inline-flex;gap:4px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:4px 14px 14px 14px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green3);animation:blink 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:scale(1)}40%{opacity:1;transform:scale(1.3)}}
+#nbar{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg3)}
+.ni{flex:1;border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:11px;background:var(--bg2);color:var(--text);outline:none;font-family:inherit}
+.ni:focus{border-color:var(--green3)}
+.nsv{background:rgba(45,106,79,0.1);border:1px solid rgba(45,106,79,0.25);border-radius:7px;padding:6px 12px;color:var(--green2);cursor:pointer;font-size:10px;font-family:inherit;font-weight:600;white-space:nowrap}
+#irow{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--bg2);align-items:flex-end}
+#ci{flex:1;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:12px;background:var(--bg3);color:var(--text);resize:none;font-family:inherit;line-height:1.5;outline:none;min-height:38px;max-height:90px;transition:border-color 0.15s}
+#ci:focus{border-color:var(--green3);background:var(--bg2)}
+#sb{background:var(--green2);border:none;border-radius:8px;padding:9px 16px;color:#fff;cursor:pointer;font-size:15px;flex-shrink:0;height:38px;transition:background 0.15s}
+#sb:hover{background:var(--green)}
+#sb:disabled{opacity:.4;cursor:not-allowed}
+
+/* PLANO */
+#ptabs{display:flex;background:var(--bg3);border-bottom:1px solid var(--border);flex-shrink:0}
+.ptab{padding:8px 16px;font-size:11px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;font-weight:500}
+.ptab.on{color:var(--green2);border-bottom-color:var(--green3)}
+.pscroll{flex:1;overflow-y:auto;padding:14px 16px;display:none}
+.pscroll.on{display:block}
+.pscroll::-webkit-scrollbar{width:4px}
+.pscroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.tmbcard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.tmbrow{display:flex;gap:8px}
+.ti{flex:1;text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 4px}
+.tv{font-size:18px;font-weight:600;color:var(--green2);font-family:'Playfair Display',serif}
+.tl{font-size:9px;color:var(--text3);margin-top:2px;font-weight:500}
+.plan-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:12px;font-size:12px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-wrap:break-word;display:none;max-height:380px;overflow-y:auto;box-shadow:0 1px 6px rgba(0,0,0,0.05)}
+.plan-box::-webkit-scrollbar{width:4px}
+.plan-box::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.plan-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pb{border:none;border-radius:7px;padding:8px 16px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:600;transition:all 0.15s}
+.pb.g{background:var(--green2);color:#fff}.pb.g:hover{background:var(--green)}.pb.g:disabled{opacity:.4;cursor:not-allowed}
+.pb.w{background:#25D366;color:#fff}.pb.w:hover{background:#1da851}
+.pb.c{background:none;border:1px solid var(--border);color:var(--text2)}.pb.c:hover{background:var(--bg3)}
+.pb.sv{background:rgba(45,106,79,0.1);border:1px solid rgba(45,106,79,0.25);color:var(--green2)}.pb.sv:hover{background:rgba(45,106,79,0.18)}
+.pload{font-size:11px;color:var(--text3);padding:10px 0;display:none;align-items:center;gap:10px}
+.pload.on{display:flex}
+.perr{background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:10px 12px;font-size:11px;color:#991b1b;display:none;margin-top:10px;line-height:1.6}
+
+/* SUB */
+#sub-panel{flex:1;overflow:hidden;display:none;flex-direction:column}
+#sub-panel.on{display:flex}
+#subtop{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;background:var(--bg3)}
+#subcat{border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:11px;background:var(--bg2);color:var(--text);outline:none;font-family:inherit}
+#subq{flex:1;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:11px;background:var(--bg2);color:var(--text);outline:none;font-family:inherit}
+#subq:focus,#subcat:focus{border-color:var(--green3)}
+#sublist{flex:1;overflow-y:auto;padding:8px 16px}
+.sch{font-size:11px;font-weight:600;color:var(--green2);padding:8px 0 4px;border-bottom:1px solid var(--border);margin-bottom:4px;font-family:'Playfair Display',serif}
+.sr{display:flex;align-items:center;padding:4px 0;border-bottom:1px solid var(--bg3);font-size:11px;gap:8px}
+.sr:last-child{border-bottom:none}
+.sn{flex:1;color:var(--text)}.sm{color:var(--text3);min-width:130px;font-size:10px}.sg{color:var(--text3);font-size:10px;min-width:30px;text-align:right;font-weight:500}
+
+/* EVOLUÇÃO */
+#ep{flex:1;overflow-y:auto;padding:14px 16px}
+#ep::-webkit-scrollbar{width:4px}
+.ehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.etit{font-size:14px;font-weight:600;color:var(--text);font-family:'Playfair Display',serif}
+#cwrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:none;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.ctit{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.cmpb{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:none;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.crow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bg3);font-size:11px}
+.crow:last-child{border-bottom:none}
+.cl{color:var(--text3);font-size:10px;min-width:80px;font-weight:500}
+.cv{color:var(--text);font-weight:600;min-width:55px}
+.ca{color:var(--text3)}
+.dp{color:#16a34a;font-size:10px;font-weight:600}.dn{color:var(--red);font-size:10px;font-weight:600}.dz{color:var(--text3);font-size:10px}
+.ccards{display:flex;flex-direction:column;gap:8px}
+.cc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
+.ccd{font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:500}
+.ccm{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.ccmt{font-size:10px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:2px 8px;color:var(--text2)}
+.ccmt span{color:var(--text);font-weight:600}
+.ccn{font-size:10px;color:var(--text2);margin-top:5px;border-left:3px solid var(--green3);padding-left:8px;line-height:1.5;font-style:italic}
+.nodata{text-align:center;padding:30px;color:var(--text3);font-size:11px;line-height:2}
+.nopt{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text3);font-size:12px;text-align:center;line-height:2;gap:4px}
+.nopt-icon{font-size:32px;margin-bottom:4px}
+
+/* MODAL */
+#mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+#mo.on{display:flex}
+#md{background:var(--bg2);border-radius:14px;padding:24px;width:300px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+#md h3{font-size:16px;font-weight:600;margin-bottom:14px;color:var(--text);font-family:'Playfair Display',serif}
+#mdinp{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;background:var(--bg3);color:var(--text);outline:none;font-family:inherit;margin-bottom:12px}
+#mdinp:focus{border-color:var(--green3);background:var(--bg2)}
+.mbtns{display:flex;gap:8px}
+
+/* BADGE */
+#badge{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,0.07);text-align:center}
+#badge-inner{background:rgba(82,183,136,0.1);border:1px solid rgba(82,183,136,0.2);border-radius:6px;padding:6px;color:#81c784;font-size:9px;letter-spacing:0.5px}
+
+#sync-nav { padding: 8px 10px; border-top: 1px solid rgba(255,255,255,0.07); flex-shrink: 0; }
+.sn-btn { width:100%; padding:6px 8px; border-radius:5px; cursor:pointer; font-size:9px; font-family:inherit; margin-bottom:4px; display:flex; align-items:center; gap:6px; justify-content:center; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="logo">🌿</div>
+  <div>
+    <div id="header-title">Copiloto Nutricional</div>
+    <div id="header-sub">@filipealvesnutri · Filipe Alves B. Silva</div>
+  </div>
+  <div id="api-key-section">
+    <input id="api-input" type="password" placeholder="Cole sua API Key da Anthropic (sk-ant-...)"/>
+    <button id="api-save" onclick="saveApiKey()">✓ Salvar</button>
+    <span id="api-status"></span>
+  </div>
+</div>
+
+<div id="app">
+<div id="nav">
+  <input id="nsrch" placeholder="🔍 Buscar paciente..." oninput="filterPts(this.value)"/>
+  <button id="nadd" onclick="showModal()">＋ Nova paciente</button>
+  <div id="plist"><div class="pe">Nenhuma paciente.<br>Clique em "+ Nova paciente"<br>para começar.</div></div>
+  <div id="badge"><div id="badge-inner">📚 Base: Shils 11ª Ed.</div></div>
+
+  <div id="sync-nav" style="padding:8px 10px;border-top:1px solid rgba(255,255,255,0.07);flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+      <div style="font-size:8px;color:#3d6b45;letter-spacing:.8px;font-weight:500">BACKUP & SINCRONIZAÇÃO</div>
+      <button onclick="manualSync()" style="background:none;border:none;cursor:pointer;font-size:9px;color:#52b788;font-family:inherit" title="Sincronizar agora">🔄</button>
+    </div>
+    <div id="sync-indicator" style="font-size:9px;color:#3d6b45;text-align:center;margin-bottom:5px;font-weight:500">☁️ Verificando...</div>
+    <div style="font-size:8px;color:#3d6b45;letter-spacing:.8px;font-weight:500;margin-bottom:5px;text-align:center">BACKUP & SINCRONIZAÇÃO</div>
+    <button class="sn-btn" onclick="exportJSON()" style="background:rgba(82,183,136,0.15);color:#81c784;border:1px solid rgba(82,183,136,0.3)">⬇️ Exportar backup (.json)</button>
+    <button class="sn-btn" onclick="document.getElementById('import-input').click()" style="background:rgba(74,144,217,0.15);color:#90caf9;border:1px solid rgba(74,144,217,0.3)">⬆️ Importar backup</button>
+    <button class="sn-btn" onclick="document.getElementById('drive-mo').style.display='flex'" style="background:rgba(234,179,8,0.15);color:#fbbf24;border:1px solid rgba(234,179,8,0.3)">☁️ Google Drive</button>
+    <button class="sn-btn" onclick="document.getElementById('form-mo').style.display='flex';initFormManager()" style="background:rgba(200,169,110,0.15);color:#c9a96e;border:1px solid rgba(200,169,110,0.3)">📋 Formulário de Anamnese</button>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importJSON(event)"/>
+    <div id="sync-msg" style="font-size:9px;color:#52b788;text-align:center;margin-top:4px;min-height:14px"></div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="tabs">
+    <div class="tab on" onclick="sw('ficha')">📋 Ficha</div>
+    <div class="tab" onclick="sw('chat')">💬 Consulta</div>
+    <div class="tab" onclick="sw('plano')">🥗 Plano</div>
+    <div class="tab" onclick="sw('evol')">📈 Evolução</div>
+    <div class="tab" onclick="sw('agenda')">📅 Agenda</div>
+    <div class="tab" onclick="sw('financeiro')">💰 Financeiro</div>
+  </div>
+
+  <!-- FICHA -->
+  <div id="ficha-panel" class="panel on" style="overflow:hidden">
+    <div id="nf" class="nopt"><div class="nopt-icon">👤</div>Selecione ou crie uma paciente<br>para começar.</div>
+    <div id="fb" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div id="stabs">
+        <div class="stab on" onclick="ss('cad')">👤 Cadastro</div>
+        <div class="stab" onclick="ss('cli')">🏥 Clínica</div>
+        <div class="stab" onclick="ss('com')">🏃 Comportamento</div>
+        <div class="stab" onclick="ss('ali')">🍽️ Alimentar</div>
+        <div class="stab" onclick="ss('bio')">🔬 Bioquímica</div>
+        <div class="stab" onclick="ss('ant')">📏 Antropometria</div>
+      </div>
+      <div id="icard">
+        <div id="itop"><div id="ival">—</div><div style="flex:1;margin-left:12px"><div id="icls">—</div><div id="isub">IMC · Índice de Massa Corporal</div></div><div id="imeta" style="text-align:right"></div></div>
+        <div id="ibar"><div id="imk"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px"><span style="font-size:9px;color:var(--text3)">Baixo peso</span><span style="font-size:9px;color:var(--text3)">Normal</span><span style="font-size:9px;color:var(--text3)">Sobrepeso</span><span style="font-size:9px;color:var(--text3)">Obesidade</span></div>
+      </div>
+      <div class="fsc">
+        <div id="s-cad">
+          <div class="st">Dados de cadastro</div>
+          <div class="g2"><div class="fw"><label>Nome completo</label><input id="f-nome"/></div><div class="fw"><label>Data de nascimento</label><input id="f-nasc" type="date"/></div></div>
+          <div class="g3"><div class="fw"><label>Sexo</label><select id="f-sexo"><option value="">—</option><option>Feminino</option><option>Masculino</option></select></div><div class="fw"><label>Estado civil</label><select id="f-ecivil"><option value="">—</option><option>Solteiro(a)</option><option>Casado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div><div class="fw"><label>Profissão</label><input id="f-prof"/></div></div>
+          <div class="g2"><div class="fw"><label>WhatsApp</label><input id="f-tel"/></div><div class="fw"><label>Instagram</label><input id="f-social"/></div></div>
+          <div class="g2"><div class="fw"><label>Convênio</label><input id="f-conv"/></div><div class="fw"><label>Indicação</label><input id="f-ind"/></div></div>
+          <div class="g1"><div class="fw"><label>Motivo da consulta</label><textarea id="f-motivo" rows="2"></textarea></div></div>
+        </div>
+        <div id="s-cli" style="display:none">
+          <div class="st">Avaliação clínica</div>
+          <div class="g1"><div class="fw"><label>Queixas principais</label><textarea id="f-queixas" rows="2"></textarea></div></div>
+          <div class="g2"><div class="fw"><label>Há quanto tempo</label><input id="f-tempo"/></div><div class="fw"><label>Doenças atuais</label><input id="f-doencas"/></div></div>
+          <div class="g3"><div class="fw"><label>Intestino</label><select id="f-int"><option value="">—</option><option>Normal</option><option>Obstipado</option><option>Diarreico</option><option>Alternado</option></select></div><div class="fw"><label>Evacuações</label><select id="f-evac"><option value="">—</option><option>1x ao dia</option><option>2-3x ao dia</option><option>Dias alternados</option><option>Irregular</option></select></div><div class="fw"><label>Bristol (1-7)</label><input id="f-bristol" type="number" min="1" max="7"/></div></div>
+          <div class="g3"><div class="fw"><label>Edema</label><select id="f-edema"><option value="">—</option><option>Ausente</option><option>Presente</option></select></div><div class="fw"><label>Cor da urina</label><select id="f-urina"><option value="">—</option><option>Muito clara</option><option>Clara</option><option>Escura</option></select></div><div class="fw"><label>Estresse</label><select id="f-stress"><option value="">—</option><option>Pouco</option><option>Moderado</option><option>Muito</option></select></div></div>
+          <div class="g3"><div class="fw"><label>Horas de sono</label><input id="f-sono" type="number"/></div><div class="fw"><label>Dorme bem?</label><select id="f-dorme"><option value="">—</option><option>Sim</option><option>Não</option><option>Às vezes</option></select></div><div class="fw"><label>PA (mmHg)</label><input id="f-pa" placeholder="ex: 120/80"/></div></div>
+          <div class="g1"><div class="fw"><label>Doenças na família</label><textarea id="f-familia" rows="2"></textarea></div></div>
+          <div class="g1"><div class="fw"><label>Medicamentos (nome · dose · motivo)</label><textarea id="f-meds" rows="3"></textarea></div></div>
+          <div class="g1"><div class="fw"><label>Cirurgias / tratamentos recentes</label><textarea id="f-cirurg" rows="2"></textarea></div></div>
+        </div>
+        <div id="s-com" style="display:none">
+          <div class="st">Avaliação comportamental</div>
+          <div class="g3"><div class="fw"><label>Fuma?</label><select id="f-fuma"><option value="">—</option><option>Sim</option><option>Não</option><option>Ex-fumante</option></select></div><div class="fw"><label>Álcool?</label><select id="f-alc"><option value="">—</option><option>Sim, semanalmente</option><option>Esporadicamente</option><option>Não</option></select></div><div class="fw"><label>Horas de tela/dia</label><input id="f-tela" type="number"/></div></div>
+          <div class="g1"><div class="fw"><label>Bebidas alcoólicas (tipo · freq · quantidade)</label><textarea id="f-alcdet" rows="2"></textarea></div></div>
+          <div class="g2"><div class="fw"><label>Pratica exercício?</label><select id="f-ex"><option value="">—</option><option>Sim</option><option>Não</option><option>Vai iniciar</option></select></div><div class="fw"><label>Nível de atividade</label><select id="f-nivel"><option>Sedentária</option><option>Levemente ativa</option><option>Moderadamente ativa</option><option>Muito ativa</option></select></div></div>
+          <div class="g1"><div class="fw"><label>Exercícios praticados (tipo · dias · duração)</label><textarea id="f-exdet" rows="3" placeholder="Ex: musculação 4x/sem 60min, caminhada 3x/sem 30min"></textarea></div></div>
+        </div>
+        <div id="s-ali" style="display:none">
+          <div class="st">Avaliação alimentar</div>
+          <div class="g2"><div class="fw"><label>Alergias alimentares</label><input id="f-alerg"/></div><div class="fw"><label>Intolerâncias</label><input id="f-intol"/></div></div>
+          <div class="g1"><div class="fw"><label>Preferências alimentares</label><textarea id="f-pref" rows="2"></textarea></div></div>
+          <div class="g1"><div class="fw"><label>Alimentos que não gosta</label><input id="f-naogosta"/></div></div>
+          <div class="g3"><div class="fw"><label>Apetite</label><select id="f-apetite"><option value="">—</option><option>Pouco</option><option>Normal</option><option>Aumentado</option><option>Variável</option></select></div><div class="fw"><label>Mastigação</label><select id="f-mast"><option value="">—</option><option>Lenta</option><option>Normal</option><option>Rápida</option></select></div><div class="fw"><label>Água/dia (L)</label><input id="f-agua" type="number" step="0.1"/></div></div>
+          <div class="g1"><div class="fw"><label>Suplementos em uso (nome · dose · motivo)</label><textarea id="f-supl" rows="2"></textarea></div></div>
+          <div class="g1"><div class="fw"><label>Dia alimentar habitual</label><textarea id="f-dah" rows="5" placeholder="Café 07h: 2 ovos mexidos, 1 fatia pão integral, 1 fruta&#10;Almoço 12h: arroz, feijão, frango grelhado, salada..."></textarea></div></div>
+          <div class="g1"><div class="fw"><label>O que muda nos fins de semana?</label><textarea id="f-fds" rows="2"></textarea></div></div>
+        </div>
+        <div id="s-bio" style="display:none">
+          <div class="st">Avaliação bioquímica</div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:12px">Preencha os valores mais recentes. Deixe em branco o que não tiver.</div>
+          <div id="biogrps"></div>
+        </div>
+        <div id="s-ant" style="display:none">
+          <div class="st">Medidas gerais</div>
+          <div class="g4"><div class="fw"><label>Peso atual (kg)</label><input id="f-peso" type="number" step="0.1" oninput="calcImc()"/></div><div class="fw"><label>Altura (cm)</label><input id="f-alt" type="number" oninput="calcImc()"/></div><div class="fw"><label>Peso desejado (kg)</label><input id="f-pobj" type="number" step="0.1" oninput="calcImc()"/></div><div class="fw"><label>Peso usual (kg)</label><input id="f-pusal" type="number" step="0.1"/></div></div>
+          <div class="st">Perímetros (cm)</div>
+          <div class="g4"><div class="fw"><label>Cintura</label><input id="f-cin" type="number" step="0.1"/></div><div class="fw"><label>Quadril</label><input id="f-quad" type="number" step="0.1"/></div><div class="fw"><label>Abdômen</label><input id="f-abd" type="number" step="0.1"/></div><div class="fw"><label>Braço relaxado</label><input id="f-brac" type="number" step="0.1"/></div></div>
+          <div class="g4"><div class="fw"><label>Coxa proximal</label><input id="f-coxa" type="number" step="0.1"/></div><div class="fw"><label>Panturrilha</label><input id="f-pant" type="number" step="0.1"/></div><div class="fw"><label>Pescoço</label><input id="f-pesc" type="number" step="0.1"/></div><div class="fw"><label>Tórax</label><input id="f-tor" type="number" step="0.1"/></div></div>
+          <div class="st">Dobras Cutâneas — Jackson &amp; Pollock</div>
+          <div class="g2"><div class="fw"><label>Protocolo</label><select id="dc-proto" onchange="updateDC()"><option value="">Selecionar protocolo...</option><option value="3F">3DC Feminino — Triciptal, Suprailíaca, Coxa</option><option value="3M">3DC Masculino — Peitoral, Abdominal, Coxa</option><option value="7F">7DC Feminino — Jackson &amp; Pollock completo</option><option value="7M">7DC Masculino — Jackson &amp; Pollock completo</option></select></div><div class="fw"><label>Idade p/ cálculo (preenche automático)</label><input id="dc-idade" type="number" placeholder="Auto da ficha"/></div></div>
+          <div id="dc-3F" style="display:none"><div class="g3"><div class="fw"><label>Triciptal (mm)</label><input id="d-tri" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Suprailíaca (mm)</label><input id="d-supra" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Coxa (mm)</label><input id="d-coxa" type="number" step="0.1" oninput="calcDC()"/></div></div></div>
+          <div id="dc-3M" style="display:none"><div class="g3"><div class="fw"><label>Peitoral (mm)</label><input id="d-peit" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Abdominal (mm)</label><input id="d-abdm" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Coxa (mm)</label><input id="d-coxm" type="number" step="0.1" oninput="calcDC()"/></div></div></div>
+          <div id="dc-7F" style="display:none"><div class="g4"><div class="fw"><label>Peitoral (mm)</label><input id="d-7pf" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Axilar média (mm)</label><input id="d-7ax" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Triciptal (mm)</label><input id="d-7tri" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Subescapular (mm)</label><input id="d-7sub" type="number" step="0.1" oninput="calcDC()"/></div></div><div class="g3"><div class="fw"><label>Abdominal (mm)</label><input id="d-7abd" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Suprailíaca (mm)</label><input id="d-7sup" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Coxa (mm)</label><input id="d-7cox" type="number" step="0.1" oninput="calcDC()"/></div></div></div>
+          <div id="dc-7M" style="display:none"><div class="g4"><div class="fw"><label>Peitoral (mm)</label><input id="d-7pm" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Axilar média (mm)</label><input id="d-7axm" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Triciptal (mm)</label><input id="d-7trim" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Subescapular (mm)</label><input id="d-7subm" type="number" step="0.1" oninput="calcDC()"/></div></div><div class="g3"><div class="fw"><label>Abdominal (mm)</label><input id="d-7abdm" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Suprailíaca (mm)</label><input id="d-7supm" type="number" step="0.1" oninput="calcDC()"/></div><div class="fw"><label>Coxa (mm)</label><input id="d-7coxm" type="number" step="0.1" oninput="calcDC()"/></div></div></div>
+          <div id="bccard"><div style="font-size:10px;font-weight:600;color:var(--green2);letter-spacing:.5px;margin-bottom:8px">✓ RESULTADO — COMPOSIÇÃO CORPORAL (Jackson &amp; Pollock)</div><div class="bcg"><div class="bci"><div class="bcv" id="bc-soma">—</div><div class="bcl">Σ Dobras (mm)</div></div><div class="bci"><div class="bcv" id="bc-pct" style="color:var(--orange)">—</div><div class="bcl">% Gordura</div></div><div class="bci"><div class="bcv" id="bc-pg">—</div><div class="bcl">Peso gordo (kg)</div></div><div class="bci"><div class="bcv" id="bc-pm" style="color:var(--green2)">—</div><div class="bcl">Massa magra (kg)</div></div></div><div class="bcg" style="margin-top:8px"><div class="bci"><div class="bcv" id="bc-cls" style="font-size:12px">—</div><div class="bcl">Classificação</div></div><div class="bci"><div class="bcv" id="bc-img">—</div><div class="bcl">IMG (kg/m²)</div></div><div class="bci" style="grid-column:span 2;text-align:left;padding:6px 8px"><div class="fw"><label>Meta % gordura → calcular peso alvo</label><input id="dc-meta" type="number" step="0.1" placeholder="ex: 22" oninput="calcDC()" style="font-size:11px;padding:5px 8px"/></div><div class="bcv" id="bc-metap" style="font-size:12px;color:var(--green2);margin-top:4px">—</div></div></div></div>
+          <div class="st">Bioimpedância (BIA)</div>
+          <div class="g4"><div class="fw"><label>% Gordura</label><input id="f-biog" type="number" step="0.1"/></div><div class="fw"><label>Massa muscular (kg)</label><input id="f-biomm" type="number" step="0.1"/></div><div class="fw"><label>Água corporal (%)</label><input id="f-bioh" type="number" step="0.1"/></div><div class="fw"><label>TMB BIA (kcal/dia)</label><input id="f-biotmb" type="number"/></div></div>
+        </div>
+      </div>
+      <div class="sbar"><button class="bs" onclick="savePt()">💾 Salvar ficha</button><button class="bsc" onclick="sw('chat')">Ir para consulta →</button><button class="bdel" onclick="delPt()">Excluir paciente</button></div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat-panel" class="panel">
+    <div id="nc" class="nopt"><div class="nopt-icon">💬</div>Selecione uma paciente<br>para iniciar o atendimento.</div>
+    <div id="ci-inner" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div id="qbar">
+        <button class="qa" onclick="qa('tmb')">⚡ TMB/GET</button>
+        <button class="qa" onclick="qa('prot')">💪 Proteína</button>
+        <button class="qa" onclick="qa('supl')">💊 Suplementação</button>
+        <button class="qa" onclick="qa('exam')">🔬 Bioquímica</button>
+        <button class="qa" onclick="qa('cond')">🥗 Conduta alimentar</button>
+        <button class="qa" onclick="qa('imc')">📊 IMC/Composição</button>
+        <button class="qa" onclick="qa('dc')">📐 Análise dobras</button>
+        <button class="qa" onclick="qa('anam')">📋 Anamnese</button>
+      </div>
+      <div id="msgs"></div>
+      <div id="trow"><div class="av b" style="margin-left:14px">FA</div><div id="typ"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+      <div id="nbar"><input class="ni" id="note" placeholder="Anotação clínica para salvar nesta consulta..."/><button class="nsv" onclick="saveConsult()">💾 Salvar consulta</button></div>
+      <div id="irow"><textarea id="ci" placeholder="Faça uma pergunta clínica... (Enter envia, Shift+Enter = nova linha)" rows="1" onkeydown="hk(event)" oninput="ar(this)"></textarea><button id="sb" onclick="sendChat()">↑</button></div>
+    </div>
+  </div>
+
+  <!-- PLANO -->
+  <div id="plano-panel" class="panel">
+    <div id="np" class="nopt"><div class="nopt-icon">🥗</div>Selecione uma paciente<br>para gerar o plano alimentar.</div>
+    <div id="pi" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div id="ptabs">
+        <div class="ptab on" onclick="swp('gen')">📝 Gerar Plano</div>
+        <div class="ptab" onclick="swp('sub')">🔄 Substituições</div>
+      </div>
+      <div class="pscroll on" id="pg">
+        <div class="tmbcard">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px">Cálculo automático — Mifflin-St Jeor</div>
+          <div class="tmbrow">
+            <div class="ti"><div class="tv" id="v-tmb">—</div><div class="tl">TMB (kcal/dia)</div></div>
+            <div class="ti"><div class="tv" id="v-get">—</div><div class="tl">GET (kcal/dia)</div></div>
+            <div class="ti"><div class="tv" id="v-emag" style="color:var(--orange)">—</div><div class="tl">Emagrecimento</div></div>
+            <div class="ti"><div class="tv" id="v-gan">—</div><div class="tl">Ganho de massa</div></div>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="fw"><label>Objetivo do plano</label><select id="p-obj"><option>Emagrecimento</option><option>Manutenção</option><option>Ganho de massa</option><option>Saúde hormonal</option></select></div>
+          <div class="fw"><label>Distribuição de macros</label><select id="p-mac"><option value="std">Equilibrado (50/25/25)</option><option value="lc">Low carb (30/35/35)</option><option value="hp">Alto proteico (40/35/25)</option><option value="med">Mediterrâneo (45/25/30)</option></select></div>
+          <div class="fw"><label>Número de refeições</label><select id="p-ref"><option>4 refeições</option><option selected>5 refeições</option><option>6 refeições</option></select></div>
+        </div>
+        <div style="margin-top:6px;display:flex;gap:8px;align-items:center">
+          <button class="pb g" id="pgbtn" onclick="gerarPlano()" style="padding:10px 20px;font-size:12px">🤖 Gerar Plano Alimentar</button>
+        </div>
+        <div class="pload" id="pload">
+          <div style="display:inline-flex;gap:4px"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <span>Gerando plano personalizado com IA... aguarde.</span>
+        </div>
+        <div class="perr" id="perr"></div>
+        <div class="plan-box" id="plan-box"></div>
+        <div class="plan-acts" id="plan-acts" style="display:none">
+          <button class="pb sv" onclick="savePlan()">💾 Salvar no prontuário</button>
+          <button class="pb c" onclick="copyPlan()">📋 Copiar texto</button>
+          <button class="pb w" onclick="sendWapp()">📱 Enviar via WhatsApp</button>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+      <div id="sub-panel">
+        <div id="subtop">
+          <select id="subcat" onchange="renderSub()"><option value="">Todas as categorias</option></select>
+          <input id="subq" placeholder="Buscar alimento..." oninput="renderSub()"/>
+        </div>
+        <div id="sublist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVOLUÇÃO -->
+  <div id="evol-panel" class="panel">
+    <div id="nev" class="nopt"><div class="nopt-icon">📈</div>Selecione uma paciente<br>para ver a evolução.</div>
+    <div id="evol-inner" style="display:none;flex:1;overflow:hidden">
+      <div id="ep">
+        <div class="ehead"><div class="etit" id="etit">Evolução</div><button class="qa" onclick="sw('chat')">+ Nova consulta</button></div>
+        <div id="cwrap"><div class="ctit">EVOLUÇÃO DE PESO</div><canvas id="wc" height="120"></canvas></div>
+        <div id="cmpb" class="cmpb"><div class="ctit">COMPARATIVO 1ª × ÚLTIMA CONSULTA</div><div id="cmprows"></div></div>
+        <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Histórico de consultas</div>
+        <div class="ccards" id="ccards"></div>
+        <div id="noconsults" class="nodata" style="display:none">Nenhuma consulta salva ainda.<br>Vá para <b>Consulta</b>, realize o atendimento<br>e clique em <b>Salvar consulta</b>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="mo">
+  <div id="md">
+    <h3>Nova paciente</h3>
+    <input id="mdinp" placeholder="Nome completo da paciente"/>
+    <div class="mbtns"><button class="bs" onclick="createPt()">Criar prontuário</button><button class="bsc" onclick="closeModal()">Cancelar</button></div>
+  </div>
+</div>
+
+<script>
+// ========== API KEY ==========
+let API_KEY = localStorage.getItem('nutri-api-key') || '';
+function saveApiKey(){
+  const k=document.getElementById('api-input').value.trim();
+  if(!k){alert('Cole sua API Key primeiro.');return;}
+  API_KEY=k;
+  localStorage.setItem('nutri-api-key',k);
+  document.getElementById('api-status').textContent='✓ Salva';
+  document.getElementById('api-input').value='';
+  setTimeout(()=>document.getElementById('api-status').textContent='',3000);
+}
+if(API_KEY){
+  document.getElementById('api-status').textContent='✓ API Key salva';
+  document.getElementById('api-input').placeholder='API Key salva (cole nova para trocar)';
+}
+
+// ========== SUBSTITUIÇÃO ==========
+const SUBST=[
+  {cat:'Pão — 140 kcal',items:[['Pão francês','1 unidade média',50],['Pão de forma integral','2,5 fatias',63],['Pão de queijo','1 unidade média',40],['Pão de batata','1,5 unidade',60],['Biscoito cream cracker','5 unidades',38],['Biscoito de aveia','8 unidades',40],['Aveia em flocos','4 colh. sopa cheias',40],['Tapioca c/ manteiga','1 pedaço',43],['Torrada industrializada','4 unidades',40],['Granola sem açúcar','3 colh. sopa cheias',36],['Cuscuz de milho','1,5 colh. servir',135]]},
+  {cat:'Arroz — 80 kcal',items:[['Arroz integral cozido','1 colh. servir cheia',60],['Arroz polido cozido','1 colh. servir cheia',60],['Batata doce cozida','2,5 fatias finas',100],['Batata inglesa cozida','2,5 colh. servir',150],['Macarrão integral','2,5 colh. sopa cheias',63],['Macarrão cozido','1 colh. servir',50],['Mandioca cozida','1 pedaço pequeno',50],['Inhame cozido','2 colh. servir',124],['Milho verde cozido','4 colh. sopa cheias',76],['Purê de batata','1 colh. servir',80]]},
+  {cat:'Feijão — 45 kcal',items:[['Feijão carioca cozido','1 colh. servir cheia',60],['Feijão preto cozido','1 colh. servir cheia',60],['Lentilha cozida','1,5 colh. servir',48],['Grão-de-bico cozido','1,5 colh. sopa',45],['Ervilha congelada','1 colh. servir',60],['Soja cozida','2,5 colh. sopa cheias',43]]},
+  {cat:'Carne ou ovo — 200 kcal',items:[['Peito de frango grelhado','2 filés pequenos',120],['Bife bovino grelhado','1 bife médio',100],['Carne moída refogada','3,5 colh. sopa cheias',70],['Peixe assado','1 filé pequeno',100],['Salmão grelhado','1 filé médio',120],['Atum ao natural (lata)','3,5 colh. servir',179],['Ovo cozido','2,5 unidades',125],['Omelete simples','2 ovos',130],['Sardinha assada','3 unidades médias',120]]},
+  {cat:'Leite — 55 kcal',items:[['Leite desnatado','1 copo peq. nivelado',140],['Iogurte natural','7 colh. sopa',105],['Iogurte grego','1,5 colh. sopa',45],['Queijo minas frescal','1 fatia fina',20],['Queijo cottage','3 colh. sopa rasas',66],['Queijo muçarela','1 fatia fina',15],['Ricota','3 fatias finas',30],['Requeijão cremoso','1,5 colh. sopa rasa',23],['Leite de soja','1 copo peq. nivelado',140]]},
+  {cat:'Fruta — 70 kcal',items:[['Banana nanica','1 unidade média',85],['Maçã vermelha','1 unidade média',140],['Laranja','1 unidade média',180],['Mamão papaia','0,5 unidade média',155],['Manga','1 unidade pequena',120],['Morango','1,5 xícara de chá',225],['Uva branca','15 unidades médias',105],['Kiwi','1 unidade grande',130],['Abacaxi','2 fatias médias',160],['Melancia','1 fatia fina',185]]},
+  {cat:'Gordura — 45 kcal',items:[['Azeite de oliva','1 colh. sobremesa',5],['Óleo de coco','1 colh. sobremesa',5],['Manteiga ghee','1 colh. chá rasa',7],['Pasta de amendoim','1 colh. chá',4],['Abacate','1,5 colh. sopa',20],['Creme de leite','1,5 colh. sobr. rasa',21]]},
+  {cat:'Castanha — 30 kcal',items:[['Castanha-do-brasil','1 unidade média',4],['Castanha-de-caju torrada','2 unidades médias',5],['Noz','1 unidade',5],['Amêndoa torrada','5 unidades',5],['Chia','1,5 colh. chá',6],['Semente de linhaça','1 colh. sobremesa',8],['Amendoim torrado','6 unidades',5]]},
+  {cat:'Açúcar — 50 kcal',items:[['Açúcar demerara','3 colh. sobr. rasas',15],['Mel de abelha','1 colh. sopa cheia',15],['Açúcar de coco','3 colh. sobr. rasas',15],['Chocolate meio amargo','2 quadradinhos',10]]},
+  {cat:'Embutido — 60 kcal',items:[['Peito de peru','2 fatias médias',60],['Blanquet de peru','6 fatias',45],['Apresuntado','1,5 fatia média',45],['Presunto sem gordura','2 fatias médias',60]]},
+  {cat:'Vegetal refogado — 50 kcal',items:[['Brócolis refogado','6 colh. sopa cheias',60],['Cenoura refogada','2 colh. sopa cheias',50],['Abobrinha refogada','6 colh. sopa cheias',180],['Couve refogada','3 colh. sopa cheias',60],['Espinafre refogado','3 colh. sopa cheias',75],['Chuchu refogado','2 colh. sopa cheias',50]]},
+  {cat:'Vegetal cru/cozido — à vontade',items:[['Alface crua','à vontade','—'],['Tomate cru','à vontade','—'],['Pepino cru','à vontade','—'],['Rúcula crua','à vontade','—'],['Agrião cru','à vontade','—'],['Couve-flor cozida','à vontade','—'],['Espinafre cru','à vontade','—'],['Beterraba cozida','à vontade','—'],['Cenoura crua','à vontade','—']]},
+];
+
+const MACROS={std:'Equilibrado (50% carboidratos, 25% proteína, 25% gordura)',lc:'Low carb (30% carboidratos, 35% proteína, 35% gordura)',hp:'Alto proteico (40% carboidratos, 35% proteína, 25% gordura)',med:'Mediterrâneo (45% carboidratos, 25% proteína, 30% gordura)'};
+
+const QS={
+  tmb:'Calcule a TMB (Mifflin-St Jeor) e o GET com fator de atividade desta paciente. Mostre passo a passo e indique as calorias ideais para o objetivo, com déficit de 500kcal se for emagrecimento.',
+  prot:'Calcule a necessidade proteica diária para preservação de massa muscular. Considere peso, objetivo e faixa etária. Sugira distribuição nas refeições.',
+  supl:'Com base nos dados clínicos e bioquímicos, quais suplementos têm maior embasamento científico? Liste com dosagem, horário e duração. Base: Shils 11ª Ed.',
+  exam:'Analise os exames bioquímicos sob a ótica nutricional. Identifique deficiências, alterações metabólicas e sugira condutas para normalizar os marcadores.',
+  cond:'Elabore as diretrizes alimentares principais: alimentos priorizados, a reduzir, padrão alimentar adequado e estratégias práticas considerando as preferências e restrições.',
+  imc:'Analise o IMC e composição corporal clinicamente. Comente os riscos metabólicos associados e sugira meta de peso realista com prazo estimado.',
+  dc:'Interprete os resultados das dobras cutâneas. Analise % gordura, classifique a composição corporal por sexo/idade, calcule meta e oriente estratégias nutricionais.',
+  anam:'Quais perguntas são mais importantes para completar a anamnese? Foque no que mais influencia o plano nutricional e é frequentemente esquecido.'
+};
+
+// ========== STATE ==========
+let pts={}, cpid=null, chatHistory=[], chatLoading=false, planText='';
+
+function loadSt(){try{const r=localStorage.getItem('nutri-copiloto');if(r)pts=JSON.parse(r);}catch(e){pts={};}renderList();}
+function saveSt(){try{localStorage.setItem('nutri-copiloto',JSON.stringify(pts));}catch(e){alert('Erro ao salvar — localStorage pode estar cheio.');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+
+// ========== IMC ==========
+const IC=[{max:18.5,l:'Abaixo do peso',c:'#4a90d9'},{max:24.9,l:'Peso normal',c:'#2d6a4f'},{max:29.9,l:'Sobrepeso',c:'#d4a017'},{max:34.9,l:'Obesidade I',c:'#e06b4a'},{max:39.9,l:'Obesidade II',c:'#c0392b'},{max:999,l:'Obesidade III',c:'#8e1b1b'}];
+function imcCls(v){return IC.find(c=>v<=c.max)||IC[5];}
+function imcPct(v){const s=[0,16,18.5,24.9,29.9,34.9,39.9,50],p=[0,5,18,35,55,72,88,100];for(let i=1;i<s.length;i++){if(v<=s[i]){const t=(v-s[i-1])/(s[i]-s[i-1]);return p[i-1]+(p[i]-p[i-1])*t;}}return 100;}
+function calcImc(){
+  const w=parseFloat(document.getElementById('f-peso').value),h=parseFloat(document.getElementById('f-alt').value),wo=parseFloat(document.getElementById('f-pobj').value);
+  const card=document.getElementById('icard');
+  if(!w||!h||h<100){card.classList.remove('on');return;}
+  const hm=h/100,imc=+(w/(hm*hm)).toFixed(1),cls=imcCls(imc);
+  card.classList.add('on');
+  document.getElementById('ival').textContent=imc;document.getElementById('ival').style.color=cls.c;
+  document.getElementById('icls').textContent=cls.l;document.getElementById('icls').style.color=cls.c;
+  document.getElementById('imk').style.left=Math.max(2,Math.min(98,imcPct(imc)))+'%';
+  const m=document.getElementById('imeta');
+  if(wo>0){const d=(w-wo).toFixed(1),io=(wo/(hm*hm)).toFixed(1);m.innerHTML=`<div style="font-size:10px;color:var(--text3)">Meta: <b style="color:var(--text)">${wo} kg</b></div><div style="font-size:10px;color:#16a34a;font-weight:600">−${d} kg · IMC ${io}</div>`;}
+  else m.innerHTML='';
+}
+
+// ========== DOBRAS ==========
+function updateDC(){
+  const p=document.getElementById('dc-proto').value;
+  ['3F','3M','7F','7M'].forEach(k=>{document.getElementById('dc-'+k).style.display=k===p?'block':'none';});
+  document.getElementById('bccard').classList.remove('on');
+}
+function calcDC(){
+  const p=document.getElementById('dc-proto').value;if(!p)return;
+  let age=parseFloat(document.getElementById('dc-idade').value);
+  if(!age&&cpid){const n=(pts[cpid]?.fields||{})['f-nasc'];if(n)age=calcAge(n);}
+  if(!age)return;
+  const peso=parseFloat(document.getElementById('f-peso').value)||0;
+  const alt=parseFloat(document.getElementById('f-alt').value)||0;
+  const v=id=>parseFloat(document.getElementById(id)?.value)||0;
+  let soma,D;
+  if(p==='3F'){soma=v('d-tri')+v('d-supra')+v('d-coxa');if(!soma)return;D=1.099492-(0.0009929*soma)+(0.0000023*soma*soma)-(0.0001392*age);}
+  else if(p==='3M'){soma=v('d-peit')+v('d-abdm')+v('d-coxm');if(!soma)return;D=1.10938-(0.0008267*soma)+(0.0000016*soma*soma)-(0.0002574*age);}
+  else if(p==='7F'){soma=v('d-7pf')+v('d-7ax')+v('d-7tri')+v('d-7sub')+v('d-7abd')+v('d-7sup')+v('d-7cox');if(!soma)return;D=1.097-(0.00046971*soma)+(0.00000056*soma*soma)-(0.00012828*age);}
+  else{soma=v('d-7pm')+v('d-7axm')+v('d-7trim')+v('d-7subm')+v('d-7abdm')+v('d-7supm')+v('d-7coxm');if(!soma)return;D=1.112-(0.00043499*soma)+(0.00000055*soma*soma)-(0.00028826*age);}
+  const pct=((4.95/D)-4.50)*100;if(pct<2||pct>65)return;
+  const pg=peso>0?+(peso*(pct/100)).toFixed(1):null;
+  const pm=peso>0?+(peso-pg).toFixed(1):null;
+  const img=peso>0&&alt>100?+(pg/((alt/100)**2)).toFixed(2):null;
+  const clsT=p.endsWith('F')?[[13,17,'Muito baixo'],[17,23,'Excelente'],[23,27,'Muito bom'],[27,30,'Bom'],[30,33,'Adequado'],[33,36,'Mod. alto'],[36,40,'Alto'],[40,999,'Muito alto']]:[[4,8,'Muito baixo'],[8,13,'Excelente'],[13,18,'Muito bom'],[18,22,'Bom'],[22,25,'Adequado'],[25,28,'Mod. alto'],[28,32,'Alto'],[32,999,'Muito alto']];
+  const cls=clsT.find(r=>pct>=r[0]&&pct<r[1])?.[2]||'Muito alto';
+  const metapct=parseFloat(document.getElementById('dc-meta').value);
+  const metap=pm&&metapct>0&&metapct<50?+(pm/(1-metapct/100)).toFixed(1):null;
+  document.getElementById('bccard').classList.add('on');
+  document.getElementById('bc-soma').textContent=soma.toFixed(1);
+  document.getElementById('bc-pct').textContent=pct.toFixed(1)+'%';
+  document.getElementById('bc-pg').textContent=pg||'—';
+  document.getElementById('bc-pm').textContent=pm||'—';
+  document.getElementById('bc-cls').textContent=cls;
+  document.getElementById('bc-img').textContent=img||'—';
+  document.getElementById('bc-metap').textContent=metap?metap+' kg':'Informe a meta acima';
+}
+
+// ========== BIOQUÍMICA ==========
+const BIOG=[
+  {t:'Glicemia e metabolismo',i:[['Glicemia jejum (mg/dl)','f-gli'],['HbA1c (%)','f-hba'],['Insulina (mcUI/ml)','f-ins'],['Homocisteína (mcmol/l)','f-hci']]},
+  {t:'Tireóide',i:[['TSH (uUI/ml)','f-tsh'],['T4 livre (ng/dl)','f-t4'],['T3 (ng/dl)','f-t3']]},
+  {t:'Perfil lipídico',i:[['Colesterol total (mg/dl)','f-ct'],['LDL (mg/dl)','f-ldl'],['HDL (mg/dl)','f-hdl'],['Triglicérides (mg/dl)','f-tg']]},
+  {t:'Ferro e anemia',i:[['Ferritina (ng/ml)','f-ferr'],['Hemoglobina (g/dl)','f-hb'],['Hematócrito (%)','f-htc'],['VCM (fl)','f-vcm']]},
+  {t:'Vitaminas e minerais',i:[['Vitamina D3 (U/l)','f-vitd'],['Vitamina B12 (ng/l)','f-b12'],['Folato (mcg/ml)','f-fol'],['Zinco (mcg/dl)','f-zn'],['Magnésio (mg/dl)','f-mg'],['Cálcio total (mg/dl)','f-ca']]},
+  {t:'Outros marcadores',i:[['PCR (mg/dl)','f-pcr'],['Albumina (g/dl)','f-alb'],['Ácido úrico (mg/dl)','f-au'],['TGO (U/l)','f-tgo'],['TGP (U/l)','f-tgp'],['Cortisol 8h (mcg/dl)','f-cort'],['Testosterona (ng/dl)','f-test'],['Prolactina (ng/ml)','f-prol']]},
+];
+const BIO_IDS=BIOG.flatMap(g=>g.i.map(i=>i[1]));
+function buildBio(){
+  document.getElementById('biogrps').innerHTML=BIOG.map(g=>`
+    <div style="margin-bottom:14px">
+      <div style="font-size:10px;color:var(--green2);font-weight:600;letter-spacing:.5px;margin-bottom:8px;padding-bottom:5px;border-bottom:2px solid var(--green4)">${g.t}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${g.i.map(([l,id])=>`<div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;color:var(--text2);min-width:145px;flex-shrink:0">${l}</span><input id="${id}" type="number" step="0.01" style="flex:1;border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:11px;background:var(--bg2);color:var(--text);outline:none;transition:border-color 0.15s" onfocus="this.style.borderColor='var(--green3)'" onblur="this.style.borderColor='var(--border)'"/></div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ========== SUBSTITUIÇÃO ==========
+function buildSubCats(){const sel=document.getElementById('subcat');SUBST.forEach(s=>{const o=document.createElement('option');o.value=s.cat;o.textContent=s.cat;sel.appendChild(o);});}
+function renderSub(){
+  const cat=document.getElementById('subcat').value,q=document.getElementById('subq').value.toLowerCase();
+  const cats=cat?SUBST.filter(s=>s.cat===cat):SUBST;
+  let html='';
+  cats.forEach(s=>{
+    const items=s.items.filter(i=>!q||i[0].toLowerCase().includes(q));
+    if(!items.length)return;
+    html+=`<div class="sch">${s.cat}</div>`;
+    items.forEach(i=>{html+=`<div class="sr"><span class="sn">${i[0]}</span><span class="sm">${i[1]}</span><span class="sg">${i[2]}${i[2]==='—'?'':' g'}</span></div>`;});
+  });
+  document.getElementById('sublist').innerHTML=html||'<div class="nodata">Nenhum alimento encontrado.</div>';
+}
+
+// ========== FIELDS ==========
+const FI=['f-nome','f-nasc','f-sexo','f-ecivil','f-prof','f-tel','f-social','f-conv','f-ind','f-motivo','f-queixas','f-tempo','f-doencas','f-int','f-evac','f-bristol','f-edema','f-urina','f-stress','f-sono','f-dorme','f-pa','f-familia','f-meds','f-cirurg','f-fuma','f-alc','f-tela','f-alcdet','f-ex','f-nivel','f-exdet','f-alerg','f-intol','f-pref','f-naogosta','f-apetite','f-mast','f-agua','f-supl','f-dah','f-fds','f-peso','f-alt','f-pobj','f-pusal','f-cin','f-quad','f-abd','f-brac','f-coxa','f-pant','f-pesc','f-tor','dc-proto','dc-idade','dc-meta','d-tri','d-supra','d-coxa','d-peit','d-abdm','d-coxm','d-7pf','d-7ax','d-7tri','d-7sub','d-7abd','d-7sup','d-7cox','d-7pm','d-7axm','d-7trim','d-7subm','d-7abdm','d-7supm','d-7coxm','f-biog','f-biomm','f-bioh','f-biotmb'];
+function readF(){const o={};[...FI,...BIO_IDS].forEach(id=>{const el=document.getElementById(id);if(el)o[id]=el.value;});return o;}
+function writeF(f){if(!f)return;[...FI,...BIO_IDS].forEach(id=>{const el=document.getElementById(id);if(el)el.value=f[id]||'';});}
+function gF(id){return(pts[cpid]?.fields||{})[id]||'';}
+function calcAge(dob){const b=new Date(dob),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a;}
+
+// ========== CONTEXT ==========
+function buildCtx(){
+  if(!cpid)return '';
+  const f=pts[cpid]?.fields||{};
+  const w=parseFloat(f['f-peso']),h=parseFloat(f['f-alt']);
+  const imc=w&&h&&h>100?+(w/((h/100)**2)).toFixed(1):null;
+  const age=f['f-nasc']?calcAge(f['f-nasc']):'';
+  const lines=['=== DADOS CLÍNICOS DA PACIENTE ==='];
+  const add=(k,v,suf='')=>{if(v)lines.push(k+': '+v+(suf?' '+suf:''));};
+  add('Nome',f['f-nome']);add('Idade',age,'anos');add('Sexo',f['f-sexo']);add('Profissão',f['f-prof']);
+  add('Peso atual',f['f-peso'],'kg');add('Altura',f['f-alt'],'cm');
+  if(imc)lines.push('IMC: '+imc+' — '+imcCls(imc).l);
+  add('Peso desejado',f['f-pobj'],'kg');add('Peso usual',f['f-pusal'],'kg');
+  add('Nível de atividade',f['f-nivel']);add('Exercícios',f['f-exdet']);
+  add('Cintura',f['f-cin'],'cm');add('Quadril',f['f-quad'],'cm');
+  if(f['f-queixas'])lines.push('--- Queixa principal: '+f['f-queixas']);
+  add('Doenças atuais',f['f-doencas']);add('Histórico familiar',f['f-familia']);
+  add('Medicamentos',f['f-meds']);add('Cirurgias',f['f-cirurg']);
+  add('Intestino',f['f-int']);add('Sono',f['f-sono'],'h');add('Estresse',f['f-stress']);add('PA',f['f-pa'],'mmHg');
+  add('Alergias',f['f-alerg']);add('Intolerâncias',f['f-intol']);
+  add('Preferências',f['f-pref']);add('Não gosta',f['f-naogosta']);
+  add('Apetite',f['f-apetite']);add('Água/dia',f['f-agua'],'L');
+  add('Suplementos',f['f-supl']);
+  if(f['f-dah'])lines.push('Dia alimentar habitual:\n'+f['f-dah']);
+  if(f['f-fuma']&&f['f-fuma']!=='Não')lines.push('Tabagismo: '+f['f-fuma']);
+  if(f['f-alc']&&f['f-alc']!=='Não')lines.push('Álcool: '+f['f-alc']+(f['f-alcdet']?' — '+f['f-alcdet']:''));
+  const BL={'f-gli':'Glicemia jejum','f-hba':'HbA1c','f-ins':'Insulina','f-tsh':'TSH','f-t4':'T4 livre','f-t3':'T3','f-ferr':'Ferritina','f-hb':'Hemoglobina','f-vitd':'Vitamina D3','f-b12':'B12','f-fol':'Folato','f-zn':'Zinco','f-mg':'Magnésio','f-ca':'Cálcio','f-ct':'Col. total','f-ldl':'LDL','f-hdl':'HDL','f-tg':'TG','f-pcr':'PCR','f-alb':'Albumina','f-au':'Ácido úrico','f-cort':'Cortisol 8h','f-test':'Testosterona','f-prol':'Prolactina'};
+  const bl=Object.entries(BL).filter(([id])=>f[id]).map(([id,l])=>l+': '+f[id]);
+  if(bl.length)lines.push('Exames bioquímicos: '+bl.join(' | '));
+  const bcpct=document.getElementById('bc-pct')?.textContent;
+  const bcpm=document.getElementById('bc-pm')?.textContent;
+  if(bcpct&&bcpct!=='—')lines.push('% Gordura (dobras cutâneas, Jackson & Pollock): '+bcpct);
+  if(bcpm&&bcpm!=='—')lines.push('Massa magra: '+bcpm+' kg');
+  if(f['f-biog'])lines.push('% Gordura BIA: '+f['f-biog']+'%');
+  if(f['f-biomm'])lines.push('Massa muscular BIA: '+f['f-biomm']+' kg');
+  const nc=(pts[cpid]?.consultas||[]).length;
+  if(nc)lines.push('Consultas anteriores registradas: '+nc);
+  lines.push('=== FIM DOS DADOS ===');
+  return lines.join('\n');
+}
+
+// ========== TMB ==========
+function calcTMB(){
+  if(!cpid)return;
+  const f=pts[cpid]?.fields||{};
+  const w=parseFloat(f['f-peso']),h=parseFloat(f['f-alt']);
+  if(!w||!h){['v-tmb','v-get','v-emag','v-gan'].forEach(id=>document.getElementById(id).textContent='—');return;}
+  const age=f['f-nasc']?calcAge(f['f-nasc']):35;
+  const tmb=f['f-sexo']==='Masculino'?10*w+6.25*h-5*age+5:10*w+6.25*h-5*age-161;
+  const fa={'Sedentária':1.2,'Levemente ativa':1.375,'Moderadamente ativa':1.55,'Muito ativa':1.725}[f['f-nivel']||'Sedentária']||1.2;
+  const get=Math.round(tmb*fa);
+  document.getElementById('v-tmb').textContent=Math.round(tmb);
+  document.getElementById('v-get').textContent=get;
+  document.getElementById('v-emag').textContent=get-500;
+  document.getElementById('v-gan').textContent=get+300;
+}
+
+// ========== MODAL & LIST ==========
+function showModal(){document.getElementById('mo').classList.add('on');document.getElementById('mdinp').value='';setTimeout(()=>document.getElementById('mdinp').focus(),100);}
+function closeModal(){document.getElementById('mo').classList.remove('on');}
+document.getElementById('mdinp').addEventListener('keydown',e=>{if(e.key==='Enter')createPt();});
+document.getElementById('mo').addEventListener('click',e=>{if(e.target===document.getElementById('mo'))closeModal();});
+function createPt(){
+  const n=document.getElementById('mdinp').value.trim();if(!n)return;
+  const id=uid();pts[id]={id,createdAt:new Date().toISOString(),consultas:[]};
+  saveSt();closeModal();renderList();selPt(id);
+}
+function delPt(){
+  if(!cpid)return;if(!confirm('Excluir esta paciente e TODAS as consultas? Ação irreversível.'))return;
+  delete pts[cpid];cpid=null;saveSt();renderList();showNoPt();
+}
+function showNoPt(){
+  ['nf','nc','np','nev'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='flex';});
+  ['fb','ci-inner','pi','evol-inner'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  document.getElementById('icard').classList.remove('on');
+}
+function renderList(filter=''){
+  const list=document.getElementById('plist');
+  const arr=Object.values(pts).filter(p=>(p.fields?.['f-nome']||'').toLowerCase().includes(filter.toLowerCase())||!filter);
+  if(!arr.length){list.innerHTML=`<div class="pe">${filter?'Nenhum resultado encontrado.':'Nenhuma paciente.<br>Clique em "+ Nova paciente"<br>para começar.'}`;return;}
+  list.innerHTML=arr.sort((a,b)=>(a.fields?.['f-nome']||'').localeCompare(b.fields?.['f-nome']||'')).map(p=>{
+    const nome=p.fields?.['f-nome']||'Sem nome';
+    const nc=(p.consultas||[]).length;
+    const age=p.fields?.['f-nasc']?calcAge(p.fields['f-nasc'])+'a':'';
+    const last=nc?new Date(p.consultas[nc-1].date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'Sem consultas';
+    return `<div class="pi${p.id===cpid?' act':''}" onclick="selPt('${p.id}')"><div class="pn">${nome}</div><div class="pm">${age?age+' · ':''}${nc} consulta${nc!==1?'s':''} · ${last}</div></div>`;
+  }).join('');
+}
+function filterPts(v){renderList(v);}
+
+function selPt(id){
+  cpid=id;const p=pts[id];if(!p)return;
+  writeF(p.fields||{});calcImc();updateDC();
+  if((p.fields||{})['dc-proto'])setTimeout(calcDC,100);
+  ['nf','nc','np','nev'].forEach(i=>document.getElementById(i).style.display='none');
+  document.getElementById('fb').style.display='flex';
+  document.getElementById('ci-inner').style.display='flex';
+  document.getElementById('pi').style.display='flex';
+  document.getElementById('evol-inner').style.display='block';
+  chatHistory=[];
+  document.getElementById('msgs').innerHTML='';
+  const nome=p.fields?.['f-nome']||'paciente';
+  const queixa=p.fields?.['f-queixas']||'';
+  addBub('assistant','Prontuário de <b>'+nome+'</b> carregado'+(queixa?' — queixa principal: <i>'+queixa.slice(0,60)+'</i>':'')+'. Como posso ajudar nesta consulta?');
+  renderList(document.getElementById('nsrch').value);
+  calcTMB();renderEvol();
+}
+
+function savePt(){
+  if(!cpid)return;pts[cpid].fields=readF();saveSt();
+  renderList(document.getElementById('nsrch').value);
+  // Show brief success message
+  const btn=event.target;const orig=btn.textContent;btn.textContent='✓ Salvo!';btn.style.background='#16a34a';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='';},2000);
+}
+
+// ========== TABS ==========
+function sw(tab){
+  const tabs=['ficha','chat','plano','evol'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',tabs[i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById(tab+'-panel').classList.add('on');
+  if(tab==='evol')renderEvol();
+  if(tab==='plano'){calcTMB();renderSub();}
+}
+function ss(name){
+  const names=['cad','cli','com','ali','bio','ant'];
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('on',names[i]===name));
+  names.forEach(n=>{document.getElementById('s-'+n).style.display=n===name?'block':'none';});
+  if(name==='ant'){calcImc();if(gF('dc-proto'))setTimeout(calcDC,100);}
+}
+function swp(name){
+  document.querySelectorAll('.ptab').forEach((t,i)=>t.classList.toggle('on',['gen','sub'][i]===name));
+  document.getElementById('pg').classList.toggle('on',name==='gen');
+  document.getElementById('sub-panel').classList.toggle('on',name==='sub');
+  if(name==='sub')renderSub();
+}
+
+// ========== API CALL ==========
+async function callAPI(messages, maxTokens=1024){
+  if(!API_KEY)throw new Error('API Key não configurada. Cole sua chave Anthropic no campo do topo da página.');
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-5',
+      max_tokens:maxTokens,
+      system:'Você é o Copiloto Clínico do Dr. Filipe Alves, nutricionista especializado em emagrecimento, metabolismo e saúde feminina (Florianópolis, Brasil). Base científica: "Nutrição Moderna de Shils na Saúde e na Doença, 11ª edição" + evidências atuais. Seja direto, clínico e objetivo. Use bullet points para condutas. Cite Shils quando relevante. Responda sempre em português brasileiro. Mostre cálculos passo a passo.',
+      messages
+    })
+  });
+  if(!res.ok){const t=await res.text();throw new Error('HTTP '+res.status+': '+t.slice(0,200));}
+  const d=await res.json();
+  if(d.error)throw new Error(d.error.message||JSON.stringify(d.error));
+  return d.content?.[0]?.text||'Sem resposta.';
+}
+
+// ========== CHAT ==========
+function addBub(role,html){
+  const m=document.getElementById('msgs');
+  const row=document.createElement('div');row.className='mr'+(role==='user'?' u':'');
+  const av=document.createElement('div');av.className='av '+(role==='user'?'u':'b');av.textContent=role==='user'?'Dr':'FA';
+  const b=document.createElement('div');b.className='bub '+(role==='user'?'u':'b');b.innerHTML=html;
+  row.appendChild(av);row.appendChild(b);m.appendChild(row);m.scrollTop=m.scrollHeight;
+}
+function fmt(t){return t.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/^[-•] (.+)$/gm,'<li>$1</li>').replace(/(<li>[\s\S]*?<\/li>(?:\s*<li>[\s\S]*?<\/li>)*)/g,'<ul>$1</ul>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');}
+function setTyp(v){document.getElementById('trow').classList.toggle('on',v);if(v)document.getElementById('msgs').scrollTop=99999;}
+function qa(k){if(!cpid){alert('Selecione uma paciente primeiro.');return;}doChat(QS[k]);}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+function sendChat(){
+  const inp=document.getElementById('ci');const t=inp.value.trim();if(!t||!cpid)return;
+  inp.value='';inp.style.height='auto';doChat(t);
+}
+async function doChat(userText){
+  if(chatLoading)return;
+  chatLoading=true;document.getElementById('sb').disabled=true;
+  addBub('user',userText.length>300?userText.slice(0,300)+'…':userText);
+  const ctx=buildCtx();
+  chatHistory.push({role:'user',content:ctx+'\n\n'+userText});
+  if(chatHistory.length>20)chatHistory=chatHistory.slice(-20);
+  setTyp(true);
+  try{
+    const reply=await callAPI(chatHistory);
+    chatHistory.push({role:'assistant',content:reply});
+    setTyp(false);addBub('assistant',fmt(reply));
+  }catch(err){
+    setTyp(false);
+    addBub('assistant','<span style="color:var(--red)">❌ '+err.message+'</span>');
+  }
+  chatLoading=false;document.getElementById('sb').disabled=false;
+}
+
+// ========== PLANO ==========
+async function gerarPlano(){
+  if(!cpid){alert('Selecione uma paciente primeiro.');return;}
+  const f=pts[cpid]?.fields||{};
+  const obj=document.getElementById('p-obj').value;
+  const mac=document.getElementById('p-mac').value;
+  const ref=document.getElementById('p-ref').value;
+  const emag=document.getElementById('v-emag').textContent;
+  const get=document.getElementById('v-get').textContent;
+  const gan=document.getElementById('v-gan').textContent;
+  const meta={'Emagrecimento':emag,'Manutenção':get,'Ganho de massa':gan,'Saúde hormonal':get}[obj]||get;
+
+  const prompt=buildCtx()+`\n\nSOLICITAÇÃO: Crie um plano alimentar personalizado completo.\n\nOBJETIVO: ${obj}\nMETA CALÓRICA: ${meta} kcal/dia\nMACROS: ${MACROS[mac]}\nREFEIÇÕES: ${ref}\n\nFORMATO OBRIGATÓRIO:\n\n🌅 CAFÉ DA MANHÃ (7h) — Xkcal\n• alimento — medida caseira exata\n\n🍎 LANCHE DA MANHÃ (10h) — Xkcal\n• alimento — medida caseira exata\n\n🍽️ ALMOÇO (12h30) — Xkcal\n• alimento — medida caseira exata\n\n🥤 LANCHE DA TARDE (15h30) — Xkcal\n• alimento — medida caseira exata\n\n🌙 JANTAR (19h) — Xkcal\n• alimento — medida caseira exata\n\n📊 RESUMO DO DIA\nTotal: Xkcal | Carboidratos: Xg | Proteínas: Xg | Gorduras: Xg\n\n💧 Hidratação: X litros de água/dia\n\n📌 ORIENTAÇÕES IMPORTANTES\n• orientação 1 personalizada\n• orientação 2 personalizada\n• orientação 3 personalizada\n\nUse alimentos brasileiros acessíveis. Respeite TODAS as restrições e intolerâncias listadas. Seja específico com as medidas caseiras.`;
+
+  const btn=document.getElementById('pgbtn');
+  const pload=document.getElementById('pload');
+  const perr=document.getElementById('perr');
+  const planBox=document.getElementById('plan-box');
+  const planActs=document.getElementById('plan-acts');
+
+  btn.disabled=true;pload.classList.add('on');
+  perr.style.display='none';planBox.style.display='none';planActs.style.display='none';
+  planText='';
+
+  try{
+    planText=await callAPI([{role:'user',content:prompt}],1500);
+    planBox.textContent=planText;
+    planBox.style.display='block';
+    planActs.style.display='flex';
+  }catch(err){
+    perr.textContent='❌ '+err.message;
+    perr.style.display='block';
+  }
+  btn.disabled=false;pload.classList.remove('on');
+}
+
+function savePlan(){
+  if(!cpid||!planText)return;
+  if(!pts[cpid].planos)pts[cpid].planos=[];
+  pts[cpid].planos.push({date:new Date().toISOString(),obj:document.getElementById('p-obj').value,text:planText});
+  saveSt();alert('✅ Plano salvo no prontuário!');
+}
+function copyPlan(){
+  if(!planText)return;
+  navigator.clipboard.writeText(planText).then(()=>alert('✅ Copiado!')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=planText;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ Copiado!');
+  });
+}
+function sendWapp(){
+  if(!planText)return;
+  const nome=gF('f-nome')||'paciente';
+  const txt='*Plano Alimentar — '+nome+'*\nNutr. Filipe Alves B. Silva | CRN7: 10.934\nInstagram: @filipealvesnutri\n\n'+planText;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+
+// ========== SALVAR CONSULTA ==========
+function saveConsult(){
+  if(!cpid)return;
+  const f=pts[cpid].fields||{};
+  const w=parseFloat(f['f-peso']),h=parseFloat(f['f-alt']);
+  const imc=w&&h&&h>100?+(w/((h/100)**2)).toFixed(1):null;
+  const bcpct=document.getElementById('bc-pct')?.textContent;
+  const nota=document.getElementById('note').value.trim();
+  const c={id:uid(),date:new Date().toISOString(),peso:f['f-peso'],altura:f['f-alt'],imc,cintura:f['f-cin'],pgord:bcpct&&bcpct!=='—'?bcpct:null,note:nota};
+  if(!pts[cpid].consultas)pts[cpid].consultas=[];
+  pts[cpid].consultas.push(c);saveSt();
+  document.getElementById('note').value='';
+  renderList(document.getElementById('nsrch').value);renderEvol();
+  alert('✅ Consulta salva! ('+(pts[cpid].consultas.length)+'ª de '+(f['f-nome']||'paciente')+')');
+}
+
+// ========== EVOLUÇÃO ==========
+function drawChart(consultas){
+  const wrap=document.getElementById('cwrap'),canvas=document.getElementById('wc');
+  const arr=consultas.filter(c=>c.peso&&!isNaN(parseFloat(c.peso))).map(c=>({date:new Date(c.date),peso:parseFloat(c.peso)}));
+  if(arr.length<2){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  const W=canvas.parentElement.clientWidth-28||400;canvas.width=W;canvas.height=120;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,W,120);
+  const pesos=arr.map(p=>p.peso),minP=Math.min(...pesos)-2,maxP=Math.max(...pesos)+2;
+  const pL=36,pR=10,pT=12,pB=26,cw=W-pL-pR,ch=120-pT-pB;
+  const gc='rgba(0,0,0,0.06)',tc='rgba(0,0,0,0.35)';
+  for(let i=0;i<=4;i++){
+    const y=pT+ch*(i/4);
+    ctx.strokeStyle=gc;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(W-pR,y);ctx.stroke();
+    ctx.fillStyle=tc;ctx.font='10px DM Sans,sans-serif';ctx.textAlign='right';
+    ctx.fillText((maxP-(maxP-minP)*(i/4)).toFixed(1)+' kg',pL-4,y+4);
+  }
+  const xO=i=>pL+cw*(i/(arr.length-1)),yO=v=>pT+ch*(1-(v-minP)/(maxP-minP));
+  ctx.beginPath();ctx.moveTo(xO(0),yO(arr[0].peso));arr.forEach((p,i)=>{if(i>0)ctx.lineTo(xO(i),yO(p.peso));});
+  ctx.lineTo(xO(arr.length-1),pT+ch);ctx.lineTo(pL,pT+ch);ctx.closePath();
+  ctx.fillStyle='rgba(82,183,136,0.12)';ctx.fill();
+  ctx.beginPath();ctx.strokeStyle='#2d6a4f';ctx.lineWidth=2.5;ctx.lineJoin='round';
+  arr.forEach((p,i)=>{i===0?ctx.moveTo(xO(i),yO(p.peso)):ctx.lineTo(xO(i),yO(p.peso));});ctx.stroke();
+  arr.forEach((p,i)=>{
+    ctx.beginPath();ctx.arc(xO(i),yO(p.peso),5,0,Math.PI*2);
+    ctx.fillStyle='#2d6a4f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#2d6a4f';ctx.font='bold 10px DM Sans,sans-serif';ctx.textAlign='center';
+    ctx.fillText(p.peso+' kg',xO(i),yO(p.peso)-9);
+    ctx.fillStyle=tc;ctx.font='9px DM Sans,sans-serif';
+    ctx.fillText(p.date.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}),xO(i),120-pB+15);
+  });
+}
+function renderEvol(){
+  if(!cpid)return;
+  const p=pts[cpid];const f=p.fields||{};
+  document.getElementById('etit').textContent='Evolução — '+(f['f-nome']||'paciente');
+  const all=p.consultas||[];drawChart(all.slice());
+  const rev=all.slice().reverse();
+  const cards=document.getElementById('ccards'),noC=document.getElementById('noconsults'),cmp=document.getElementById('cmpb');
+  if(!rev.length){cards.innerHTML='';noC.style.display='block';cmp.style.display='none';return;}
+  noC.style.display='none';
+  cards.innerHTML=rev.map((c,i)=>{
+    const n=rev.length-i;
+    const d=new Date(c.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})+' às '+new Date(c.date).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const mets=[];
+    if(c.peso)mets.push('<div class="ccmt">Peso: <span>'+c.peso+' kg</span></div>');
+    if(c.imc)mets.push('<div class="ccmt">IMC: <span>'+c.imc+'</span></div>');
+    if(c.cintura)mets.push('<div class="ccmt">Cintura: <span>'+c.cintura+' cm</span></div>');
+    if(c.pgord)mets.push('<div class="ccmt">% Gordura: <span>'+c.pgord+'</span></div>');
+    return '<div class="cc"><div class="ccd">'+n+'ª consulta · '+d+'</div>'+(mets.length?'<div class="ccm">'+mets.join('')+'</div>':'')+(c.note?'<div class="ccn">'+c.note+'</div>':'')+'</div>';
+  }).join('');
+  if(all.length>=2){
+    const fi=all[0],la=all[all.length-1];cmp.style.display='block';
+    const rows=[];
+    const delta=(a,b,unit,inv)=>{if(!a||!b)return;const d=(parseFloat(b)-parseFloat(a)).toFixed(1);const cls=parseFloat(d)<0?(inv?'dn':'dp'):parseFloat(d)>0?(inv?'dp':'dn'):'dz';rows.push('<div class="crow"><span class="cl">'+unit+'</span><span class="cv">'+a+'</span><span class="ca">→</span><span class="cv">'+b+'</span><span class="'+cls+'">'+(parseFloat(d)>0?'+':'')+d+'</span></div>');};
+    delta(fi.peso,la.peso,'Peso (kg)',true);delta(fi.imc,la.imc,'IMC',true);delta(fi.cintura,la.cintura,'Cintura (cm)',true);delta(fi.pgord,la.pgord,'% Gordura',true);
+    const days=Math.round((new Date(la.date)-new Date(fi.date))/86400000);
+    rows.push('<div class="crow"><span class="cl">Período</span><span class="cv">'+new Date(fi.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'2-digit'})+'</span><span class="ca">→</span><span class="cv">'+new Date(la.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'2-digit'})+'</span><span class="dz">'+days+' dias</span></div>');
+    rows.push('<div class="crow"><span class="cl">Total consultas</span><span class="cv" style="color:var(--green2)">'+all.length+'</span></div>');
+    document.getElementById('cmprows').innerHTML=rows.join('');
+  }else cmp.style.display='none';
+}
+
+// ========== INIT ==========
+buildBio();buildSubCats();renderSub();loadSt();
+</script>
+
+<!-- DRIVE MODAL -->
+<div id="drive-mo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--bg2,#fff);border-radius:14px;padding:22px;width:320px;border:1px solid var(--border,#e2ddd8);box-shadow:0 20px 60px rgba(0,0,0,0.2);font-family:'DM Sans',sans-serif">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text,#2d3748)">☁️ Google Drive</h3>
+    <div style="font-size:10px;color:#666;line-height:1.7;margin-bottom:12px">
+      Para sincronizar com o Drive você precisa de um <b>Client ID</b> do Google Cloud.<br><br>
+      <b>Como obter (1 vez só):</b><br>
+      1. Acesse <a href="https://console.cloud.google.com" target="_blank" style="color:#4285f4">console.cloud.google.com</a><br>
+      2. Crie projeto → Ative Google Drive API<br>
+      3. Crie credenciais OAuth2 (Aplicativo Web)<br>
+      4. Cole o Client ID abaixo<br><br>
+      <span style="color:#2d6a4f;font-weight:500">Os dados ficam em <b>copiloto_nutricional.json</b> no seu Drive.</span>
+    </div>
+    <input id="drive-client-id" placeholder="Client ID do Google (xxx.apps.googleusercontent.com)" style="width:100%;border:1px solid #e2ddd8;border-radius:8px;padding:8px 10px;font-size:11px;outline:none;font-family:inherit;margin-bottom:10px;box-sizing:border-box"/>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button onclick="driveAuth()" style="background:#4285f4;color:#fff;border:none;border-radius:7px;padding:7px 12px;cursor:pointer;font-size:10px;font-family:inherit;font-weight:600">🔑 Autorizar Google</button>
+      <button id="drive-save-btn" onclick="driveSave()" style="display:none;background:#2d6a4f;color:#fff;border:none;border-radius:7px;padding:7px 12px;cursor:pointer;font-size:10px;font-family:inherit;font-weight:600">⬆️ Salvar no Drive</button>
+      <button id="drive-load-btn" onclick="driveLoad()" style="display:none;background:rgba(74,133,244,0.1);color:#4285f4;border:1px solid rgba(74,133,244,0.3);border-radius:7px;padding:7px 12px;cursor:pointer;font-size:10px;font-family:inherit;font-weight:600">⬇️ Carregar do Drive</button>
+      <button onclick="document.getElementById('drive-mo').style.display='none'" style="background:none;border:1px solid #e2ddd8;border-radius:7px;padding:7px 12px;cursor:pointer;font-size:10px;font-family:inherit">Fechar</button>
+    </div>
+    <div id="drive-status" style="font-size:10px;min-height:16px;color:#555"></div>
+  </div>
+</div>
+
+<script>
+// ===== BACKUP JSON =====
+function exportJSON(){
+  const data={version:'v10',exportedAt:new Date().toISOString(),patients:typeof pts!=='undefined'?pts:{}};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='copiloto_nutricional_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showSyncMsg('✅ Backup exportado!');
+}
+function importJSON(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.patients)throw new Error('Arquivo inválido.');
+      const n=Object.keys(data.patients).length;
+      if(!confirm('Importar '+n+' paciente(s) do backup de '+(data.exportedAt||'?').slice(0,10)+'?\n\nOs dados atuais serão MESCLADOS (não apagados).'))return;
+      Object.assign(pts,data.patients);
+      saveSt();renderList();
+      showSyncMsg('✅ '+n+' paciente(s) importados!');
+    }catch(err){showSyncMsg('❌ Erro: '+err.message);}
+  };
+  reader.readAsText(file);e.target.value='';
+}
+function showSyncMsg(msg,ms=4000){const el=document.getElementById('sync-msg');if(!el)return;el.textContent=msg;el.style.color=msg.startsWith('✅')?'#52b788':'#e24b4a';if(ms)setTimeout(()=>el.textContent='',ms);}
+
+// ===== GOOGLE DRIVE =====
+let driveToken=null,driveFileId=null;
+function driveAuth(){
+  const clientId=document.getElementById('drive-client-id').value.trim();
+  if(!clientId){setDS('❌ Cole o Client ID primeiro.');return;}
+  try{localStorage.setItem('nutri-drive-cid',clientId);}catch(e){}
+  const params=new URLSearchParams({client_id:clientId,redirect_uri:window.location.origin||'http://localhost',response_type:'token',scope:'https://www.googleapis.com/auth/drive.file',state:'nutri'});
+  const popup=window.open('https://accounts.google.com/o/oauth2/v2/auth?'+params,'google-auth','width=520,height=620');
+  if(!popup){setDS('❌ Pop-up bloqueado — permita pop-ups neste site.');return;}
+  setDS('⏳ Aguardando autorização...');
+  const t=setInterval(()=>{
+    try{if(popup.closed){clearInterval(t);return;}
+      const h=popup.location.hash;
+      if(h&&h.includes('access_token')){popup.close();clearInterval(t);driveToken=new URLSearchParams(h.slice(1)).get('access_token');document.getElementById('drive-save-btn').style.display='inline-block';document.getElementById('drive-load-btn').style.display='inline-block';setDS('✅ Autorizado! Agora salve ou carregue seus dados.','#2d6a4f');}
+    }catch(e){}
+  },500);
+}
+async function driveSave(){
+  if(!driveToken){setDS('❌ Autorize primeiro.');return;}setDS('⏳ Salvando...');
+  try{
+    const content=JSON.stringify({version:'v10',savedAt:new Date().toISOString(),patients:pts},null,2);
+    const blob=new Blob([content],{type:'application/json'});
+    let res;
+    if(driveFileId){
+      res=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Authorization':'Bearer '+driveToken,'Content-Type':'application/json'},body:blob});
+    }else{
+      const meta=JSON.stringify({name:'copiloto_nutricional.json',mimeType:'application/json'});
+      const form=new FormData();form.append('metadata',new Blob([meta],{type:'application/json'}));form.append('file',blob);
+      res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Authorization':'Bearer '+driveToken},body:form});
+      if(res.ok){const d=await res.json();driveFileId=d.id;}
+    }
+    setDS(res.ok?'✅ Dados salvos no Google Drive!':'❌ Erro HTTP '+res.status,res.ok?'#2d6a4f':'#e24b4a');
+  }catch(err){setDS('❌ '+err.message);}
+}
+async function driveLoad(){
+  if(!driveToken){setDS('❌ Autorize primeiro.');return;}setDS('⏳ Buscando no Drive...');
+  try{
+    const r=await fetch("https://www.googleapis.com/drive/v3/files?q=name='copiloto_nutricional.json'&fields=files(id,modifiedTime)",{headers:{'Authorization':'Bearer '+driveToken}});
+    const sd=await r.json();
+    if(!sd.files?.length){setDS('⚠️ Nenhum backup encontrado no Drive.','#d4a017');return;}
+    driveFileId=sd.files[0].id;
+    const dl=await fetch('https://www.googleapis.com/drive/v3/files/'+driveFileId+'?alt=media',{headers:{'Authorization':'Bearer '+driveToken}});
+    const data=await dl.json();if(!data.patients)throw new Error('Arquivo inválido.');
+    const n=Object.keys(data.patients).length;
+    if(!confirm('Carregar '+n+' paciente(s) do Drive?\n\nSerão MESCLADOS com os dados atuais.'))return;
+    Object.assign(pts,data.patients);saveSt();renderList();
+    setDS('✅ '+n+' paciente(s) carregados do Drive!','#2d6a4f');
+  }catch(err){setDS('❌ '+err.message);}
+}
+function setDS(msg,color='#555'){const el=document.getElementById('drive-status');if(el){el.textContent=msg;el.style.color=color;}}
+// Auto-restore saved client ID
+try{const c=localStorage.getItem('nutri-drive-cid');if(c)document.getElementById('drive-client-id').value=c;}catch(e){}
+</script>
+
+
+<!-- MODAL: FORMULÁRIOS DE PACIENTES -->
+<div id="form-mo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--bg2,#fff);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.2);font-family:'DM Sans',sans-serif">
+    <div style="background:linear-gradient(135deg,#1a2e1a,#2d6a4f);padding:20px 22px;flex-shrink:0">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;color:#fff;font-weight:500">📋 Formulários de Anamnese</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:3px">Gerencie links e importe respostas dos pacientes</div>
+        </div>
+        <button onclick="document.getElementById('form-mo').style.display='none'" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">✕</button>
+      </div>
+    </div>
+
+    <!-- JSONBIN CONFIG -->
+    <div style="padding:18px 20px;border-bottom:1px solid #f0ede8;background:#faf8f4;flex-shrink:0">
+      <div style="font-size:10px;color:#888;font-weight:600;letter-spacing:.8px;margin-bottom:10px">CONFIGURAÇÃO — JSONBIN.IO (gratuito)</div>
+      <div style="font-size:11px;color:#555;line-height:1.7;margin-bottom:10px">
+        1. Acesse <a href="https://jsonbin.io" target="_blank" style="color:#2d6a4f;font-weight:500">jsonbin.io</a> → Criar conta gratuita<br>
+        2. Crie uma <b>Bin</b> vazia com o conteúdo <code style="background:#e8e4dc;padding:1px 5px;border-radius:3px">{"responses":[]}</code><br>
+        3. Copie o <b>API Key</b> e o <b>Bin ID</b> abaixo
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="jb-key" type="password" placeholder="API Key do JSONBin (começa com $2b$...)" style="flex:1;border:1px solid #e2ddd8;border-radius:8px;padding:8px 10px;font-size:11px;outline:none;font-family:inherit"/>
+        <input id="jb-binid" placeholder="Bin ID" style="width:150px;border:1px solid #e2ddd8;border-radius:8px;padding:8px 10px;font-size:11px;outline:none;font-family:inherit"/>
+      </div>
+      <button onclick="saveJBConfig()" style="background:#2d6a4f;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:500">✓ Salvar configuração</button>
+      <span id="jb-status" style="font-size:11px;margin-left:8px;color:#52b788"></span>
+    </div>
+
+    <!-- TABS -->
+    <div style="display:flex;border-bottom:1px solid #f0ede8;flex-shrink:0;background:#fff">
+      <button onclick="fmTab('link')" id="fm-tab-link" style="flex:1;padding:11px;border:none;background:none;cursor:pointer;font-size:11px;font-family:inherit;font-weight:600;color:#2d6a4f;border-bottom:2px solid #2d6a4f">🔗 Gerar Link</button>
+      <button onclick="fmTab('inbox')" id="fm-tab-inbox" style="flex:1;padding:11px;border:none;background:none;cursor:pointer;font-size:11px;font-family:inherit;font-weight:500;color:#888;border-bottom:2px solid transparent">📥 Respostas</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto">
+      <!-- TAB: GERAR LINK -->
+      <div id="fm-panel-link" style="padding:18px 20px">
+        <div style="font-size:12px;color:#555;line-height:1.7;margin-bottom:14px">
+          Cole o link ou QR abaixo no WhatsApp do paciente. Quando ele responder, as respostas aparecem na aba <b>Respostas</b>.
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="font-size:11px;color:#888;font-weight:500;display:block;margin-bottom:5px">URL do formulário hospedado (onde está o arquivo HTML)</label>
+          <input id="form-base-url" placeholder="https://seusite.com/formulario_paciente.html" style="width:100%;border:1px solid #e2ddd8;border-radius:8px;padding:8px 10px;font-size:11px;outline:none;font-family:inherit;box-sizing:border-box"/>
+          <div style="font-size:10px;color:#aaa;margin-top:4px">Dica: hospede grátis no <a href="https://pages.github.com" target="_blank" style="color:#2d6a4f">GitHub Pages</a> ou <a href="https://netlify.com/drop" target="_blank" style="color:#2d6a4f">Netlify Drop</a></div>
+        </div>
+        <button onclick="generateLink()" style="background:#2d6a4f;color:#fff;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:500;width:100%;margin-bottom:12px">🔗 Gerar link personalizado</button>
+        <div id="link-result" style="display:none">
+          <div style="font-size:11px;color:#888;font-weight:500;margin-bottom:6px">LINK PARA ENVIAR AO PACIENTE:</div>
+          <div id="link-box" style="background:#f0f9f4;border:1px solid #c8e6c9;border-radius:8px;padding:10px 12px;font-size:11px;color:#2d6a4f;word-break:break-all;cursor:pointer;line-height:1.6" onclick="copyLink()"></div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button onclick="copyLink()" style="flex:1;background:#2d6a4f;color:#fff;border:none;border-radius:7px;padding:9px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:500">📋 Copiar link</button>
+            <button onclick="sendWappLink()" style="flex:1;background:#25D366;color:#fff;border:none;border-radius:7px;padding:9px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:500">📱 Enviar WhatsApp</button>
+          </div>
+          <div style="margin-top:8px;padding:10px;background:#fff8e8;border:1px solid #fde68a;border-radius:8px;font-size:11px;color:#92400e;line-height:1.6">
+            ℹ️ Guarde o <b>Slot ID</b> gerado para identificar essa resposta: <span id="slot-id-display" style="font-weight:600;font-family:monospace"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: RESPOSTAS -->
+      <div id="fm-panel-inbox" style="display:none;padding:18px 20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-size:12px;color:#555">Respostas recebidas dos pacientes</div>
+          <button onclick="loadResponses()" style="background:rgba(45,106,79,0.1);border:1px solid rgba(45,106,79,0.3);color:#2d6a4f;border-radius:7px;padding:5px 12px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:500">🔄 Atualizar</button>
+        </div>
+        <div id="responses-list"><div style="text-align:center;padding:24px;color:#aaa;font-size:12px">Clique em "Atualizar" para carregar respostas</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== FORM MANAGER =====
+let jbKey='', jbBinId='', currentLink='', currentSlot='';
+
+function initFormManager(){
+  try{
+    jbKey=localStorage.getItem('nutri-jb-key')||'';
+    jbBinId=localStorage.getItem('nutri-jb-binid')||'';
+    const url=localStorage.getItem('nutri-form-url')||'';
+    if(jbKey)document.getElementById('jb-key').value=jbKey;
+    if(jbBinId)document.getElementById('jb-binid').value=jbBinId;
+    if(url)document.getElementById('form-base-url').value=url;
+    if(jbKey&&jbBinId)document.getElementById('jb-status').textContent='✓ Configurado';
+  }catch(e){}
+}
+function saveJBConfig(){
+  jbKey=document.getElementById('jb-key').value.trim();
+  jbBinId=document.getElementById('jb-binid').value.trim();
+  if(!jbKey||!jbBinId){alert('Preencha a API Key e o Bin ID do JSONBin.');return;}
+  try{localStorage.setItem('nutri-jb-key',jbKey);localStorage.setItem('nutri-jb-binid',jbBinId);}catch(e){}
+  _cloudKey=jbKey;_cloudBinId=jbBinId;_syncEnabled=true;setSyncStatus('☁️ Nuvem ativa','#52b788');
+  document.getElementById('jb-status').textContent='✓ Salvo!';
+  document.getElementById('jb-status').style.color='#52b788';
+  setTimeout(()=>document.getElementById('jb-status').textContent='✓ Configurado',2000);
+}
+function fmTab(tab){
+  ['link','inbox'].forEach(t=>{
+    document.getElementById('fm-panel-'+t).style.display=t===tab?'block':'none';
+    const btn=document.getElementById('fm-tab-'+t);
+    btn.style.color=t===tab?'#2d6a4f':'#888';
+    btn.style.fontWeight=t===tab?'600':'500';
+    btn.style.borderBottom=t===tab?'2px solid #2d6a4f':'2px solid transparent';
+  });
+  if(tab==='inbox')loadResponses();
+}
+function generateLink(){
+  const baseUrl=document.getElementById('form-base-url').value.trim();
+  if(!baseUrl){alert('Informe a URL do formulário hospedado.');return;}
+  if(!jbKey||!jbBinId){alert('Configure o JSONBin primeiro (API Key e Bin ID).');return;}
+  try{localStorage.setItem('nutri-form-url',baseUrl);}catch(e){}
+  currentSlot=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  currentLink=baseUrl+'?k='+encodeURIComponent(jbKey)+'&b='+encodeURIComponent(jbBinId)+'&s='+currentSlot;
+  document.getElementById('link-result').style.display='block';
+  document.getElementById('link-box').textContent=currentLink;
+  document.getElementById('slot-id-display').textContent=currentSlot;
+}
+function copyLink(){
+  navigator.clipboard.writeText(currentLink).then(()=>{
+    document.getElementById('link-box').textContent='✅ Copiado! Cole no WhatsApp do paciente.';
+    setTimeout(()=>document.getElementById('link-box').textContent=currentLink,2500);
+  }).catch(()=>{const ta=document.createElement('textarea');ta.value=currentLink;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('Copiado!');});
+}
+function sendWappLink(){
+  if(!currentLink)return;
+  const nome=cpid&&pts[cpid]?.fields?.['f-nome']?pts[cpid].fields['f-nome']:'paciente';
+  const msg='Olá, '+nome+'! 😊\n\nAntes da nossa consulta, peço que você preencha esse formulário rápido de anamnese — leva cerca de 5 minutos e vai nos ajudar muito!\n\n👇 Clique no link abaixo:\n'+currentLink+'\n\nQualquer dúvida é só chamar! 🌿\n— Nutr. Filipe Alves';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+async function loadResponses(){
+  const list=document.getElementById('responses-list');
+  if(!jbKey||!jbBinId){list.innerHTML='<div style="text-align:center;padding:24px;color:#aaa;font-size:12px">Configure o JSONBin primeiro</div>';return;}
+  list.innerHTML='<div style="text-align:center;padding:24px;color:#aaa;font-size:12px">⏳ Carregando...</div>';
+  try{
+    const res=await fetch('https://api.jsonbin.io/v3/b/'+jbBinId+'/latest',{headers:{'X-Access-Key':jbKey}});
+    const data=await res.json();
+    const resps=data.record?.responses||[];
+    if(!resps.length){list.innerHTML='<div style="text-align:center;padding:24px;color:#aaa;font-size:12px">Nenhuma resposta ainda.<br>Envie o link para um paciente!</div>';return;}
+    list.innerHTML=resps.slice().reverse().map((r,i)=>{
+      const date=new Date(r._submittedAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      const alreadyImported=Object.values(pts).some(p=>p._formSlot===r._slot);
+      return `<div style="border:1px solid #e2ddd8;border-radius:10px;padding:12px 14px;margin-bottom:8px;background:#fff">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:#1a1a1a">${r.nome||'Sem nome'}</div>
+            <div style="font-size:10px;color:#aaa;margin-top:1px">${date} · ID: ${r._slot?.slice(0,8)||'—'}</div>
+          </div>
+          ${alreadyImported?'<div style="font-size:10px;color:#2d6a4f;background:#f0f9f4;border:1px solid #c8e6c9;border-radius:12px;padding:3px 8px">✓ Importado</div>':'<button onclick="importResponse('+JSON.stringify(JSON.stringify(r))+')" style="background:#2d6a4f;color:#fff;border:none;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:500">📥 Importar</button>'}
+        </div>
+        <div style="font-size:11px;color:#555;line-height:1.6">
+          ${r.objetivo?'🎯 '+r.objetivo+' ':''}${r.peso?'⚖️ '+r.peso+'kg ':''}${r.queixa?'💬 '+r.queixa.slice(0,60)+'...':''}
+        </div>
+      </div>`;
+    }).join('');
+  }catch(err){list.innerHTML='<div style="text-align:center;padding:24px;color:#e24b4a;font-size:12px">❌ Erro: '+err.message+'</div>';}
+}
+async function importResponse(jsonStr){
+  const r=JSON.parse(jsonStr);
+  const nome=r.nome||'Paciente sem nome';
+  if(!confirm('Importar as respostas de '+nome+' como nova paciente?'))return;
+  const id=uid();
+  const fields={
+    'f-nome':r.nome||'','f-nasc':r.nasc||'','f-sexo':r.sexo||'','f-tel':r.tel||'','f-prof':r.prof||'',
+    'f-motivo':r['objetivo-desc']||'','f-queixas':r.queixa||'','f-doencas':r.doencas||'',
+    'f-meds':r.meds||'','f-familia':r.familia||'','f-int':r.intestino||'','f-sono':r.sono||'',
+    'f-stress':r.stress||'','f-alerg':r.alerg||'','f-naogosta':r.naogosta||'',
+    'f-agua':r.agua||'','f-dah':r.dah||'','f-fds':r.fds||'','f-supl':r.supl||'',
+    'f-ex':r.ex||'','f-exdet':r.exdet||'','f-peso':r.peso||'','f-alt':r.altura||'',
+    'f-pobj':r['peso-obj']||'','f-nivel':r.ex==='Sim'?'Moderadamente ativa':'Sedentária'
+  };
+  pts[id]={id,_formSlot:r._slot,createdAt:new Date().toISOString(),consultas:[],fields};
+  await saveSt();renderList();
+  document.getElementById('form-mo').style.display='none';
+  selPt(id);
+  alert('✅ Dados de '+nome+' importados! A ficha já está preenchida. Confira e salve.');
+}
+setTimeout(initFormManager,500);
+</script>
+
+
+<script>
+// ========== PLAN / AGENDA ==========
+const PLANS = {
+  '3m':  {label:'3 meses', valor:1450, meses:3, freq:1},
+  '6m':  {label:'6 meses', valor:2600, meses:6, freq:1},
+  '12m': {label:'12 meses',valor:4800, meses:12,freq:1},
+  'avulso':      {label:'Avulso',  valor:0, meses:0, freq:0},
+  'plano_saude': {label:'Plano de saúde', valor:0, meses:0, freq:0},
+};
+
+function updatePlanFields(){
+  const t = document.getElementById('plan-tipo').value;
+  document.getElementById('plan-valor-wrap').style.display = (t==='avulso')?'block':'none';
+  document.getElementById('plan-convenio-wrap').style.display = (t==='plano_saude')?'block':'none';
+}
+
+function savePlan(){
+  if(!cpid){alert('Selecione uma paciente.');return;}
+  const tipo = document.getElementById('plan-tipo').value;
+  const inicio = document.getElementById('plan-inicio').value;
+  if(!tipo||!inicio){alert('Selecione o plano e a data de início.');return;}
+  const plan = PLANS[tipo];
+  let valor = plan.valor;
+  if(tipo==='avulso') valor = parseFloat(document.getElementById('plan-valor').value)||0;
+  const convenio = tipo==='plano_saude'?document.getElementById('plan-convenio').value:'';
+
+  // Generate scheduled consultations
+  const consultas_agendadas = [];
+  if(plan.meses>0){
+    for(let i=0;i<plan.meses;i+=plan.freq){
+      const d = new Date(inicio);
+      d.setMonth(d.getMonth()+i);
+      consultas_agendadas.push({
+        id: uid(),
+        data: d.toISOString().slice(0,10),
+        status: i===0?'confirmada':'agendada',
+        num: i/plan.freq+1
+      });
+    }
+  } else {
+    consultas_agendadas.push({id:uid(),data:inicio,status:'confirmada',num:1});
+  }
+
+  pts[cpid].plano = {tipo,inicio,valor,convenio,consultas_agendadas,criadoEm:new Date().toISOString()};
+  saveSt();
+  renderAgenda();
+  renderFinanceiro();
+  alert('✅ Plano salvo! '+(consultas_agendadas.length)+' consulta(s) agendada(s) automaticamente.');
+}
+
+function addManualConsult(){
+  if(!cpid)return;
+  const d = prompt('Data da consulta (AAAA-MM-DD):');
+  if(!d)return;
+  if(!pts[cpid].plano) pts[cpid].plano = {tipo:'avulso',inicio:d,valor:0,convenio:'',consultas_agendadas:[],criadoEm:new Date().toISOString()};
+  pts[cpid].plano.consultas_agendadas.push({id:uid(),data:d,status:'agendada',num:pts[cpid].plano.consultas_agendadas.length+1});
+  saveSt();renderAgenda();
+}
+
+function toggleConsultStatus(pid, cid){
+  const c = pts[pid]?.plano?.consultas_agendadas?.find(x=>x.id===cid);
+  if(!c)return;
+  const statuses = ['agendada','confirmada','realizada','cancelada'];
+  c.status = statuses[(statuses.indexOf(c.status)+1)%statuses.length];
+  saveSt();renderAgenda();renderFinanceiro();
+}
+
+function renderAgenda(){
+  if(!cpid)return;
+  document.getElementById('nagenda').style.display='none';
+  document.getElementById('agenda-inner').style.display='flex';
+  const f = pts[cpid]?.fields||{};
+  document.getElementById('agenda-title').textContent = 'Agenda — '+(f['f-nome']||'paciente');
+  const plano = pts[cpid]?.plano;
+  if(plano){
+    document.getElementById('plan-tipo').value = plano.tipo||'';
+    document.getElementById('plan-inicio').value = plano.inicio||'';
+    updatePlanFields();
+    if(plano.tipo==='avulso') document.getElementById('plan-valor').value = plano.valor||'';
+    if(plano.tipo==='plano_saude') document.getElementById('plan-convenio').value = plano.convenio||'';
+  }
+  const list = document.getElementById('agenda-list');
+  const consultas = plano?.consultas_agendadas||[];
+  if(!consultas.length){list.innerHTML='<div class="nodata">Nenhuma consulta agendada.<br>Selecione um plano acima para agendar automaticamente.</div>';return;}
+  const statusColor = {agendada:'#4a90d9',confirmada:'#2d6a4f',realizada:'#52b788',cancelada:'#e24b4a'};
+  const statusIcon  = {agendada:'🔵',confirmada:'✅',realizada:'🟢',cancelada:'❌'};
+  const today = new Date().toISOString().slice(0,10);
+  list.innerHTML = '<div style="font-size:9px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.8px;margin-bottom:8px">'+(plano?'PLANO: '+PLANS[plano.tipo]?.label+' · '+(plano.valor?'R$'+plano.valor.toLocaleString('pt-BR'):(plano.convenio||'—')):'')+'</div>' +
+  consultas.sort((a,b)=>a.data.localeCompare(b.data)).map(c=>{
+    const past = c.data<today;
+    const dateStr = new Date(c.data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'long',year:'numeric'});
+    return `<div style="display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:6px;opacity:${c.status==='cancelada'?.5:1}">
+      <div style="font-size:18px">${statusIcon[c.status]||'🔵'}</div>
+      <div style="flex:1">
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-primary)">${c.num}ª consulta</div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-top:1px">${dateStr}</div>
+      </div>
+      <button onclick="toggleConsultStatus('${cpid}','${c.id}')" style="background:${statusColor[c.status]||'#4a90d9'}22;border:0.5px solid ${statusColor[c.status]||'#4a90d9'}44;border-radius:12px;padding:3px 9px;cursor:pointer;font-size:9px;color:${statusColor[c.status]||'#4a90d9'};font-family:inherit;font-weight:500">${c.status}</button>
+    </div>`;
+  }).join('');
+}
+
+// ========== FINANCEIRO ==========
+function initFinMes(){
+  const sel = document.getElementById('fin-mes');
+  sel.innerHTML='';
+  const now = new Date();
+  for(let i=0;i<12;i++){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const val = d.toISOString().slice(0,7);
+    const opt = document.createElement('option');
+    opt.value=val;
+    opt.textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    sel.appendChild(opt);
+  }
+}
+
+function renderFinanceiro(){
+  const mes = document.getElementById('fin-mes')?.value||new Date().toISOString().slice(0,7);
+  let receita=0, ativos=0, pendente=0;
+  const rows=[];
+
+  Object.values(pts).forEach(p=>{
+    const f=p.fields||{};
+    const nome=f['f-nome']||'Sem nome';
+    const plano=p.plano;
+    if(!plano)return;
+    const plan=PLANS[plano.tipo];
+    if(!plan)return;
+
+    // Count as active if has consultations in/after this month
+    const hasConsult = (plano.consultas_agendadas||[]).some(c=>c.data.startsWith(mes));
+    if(hasConsult) ativos++;
+
+    const consultasMes = (plano.consultas_agendadas||[]).filter(c=>c.data.startsWith(mes));
+    consultasMes.forEach(c=>{
+      let val=0;
+      if(plano.tipo==='3m') val=Math.round(plano.valor/3);
+      else if(plano.tipo==='6m') val=Math.round(plano.valor/6);
+      else if(plano.tipo==='12m') val=Math.round(plano.valor/12);
+      else if(plano.tipo==='avulso') val=plano.valor||0;
+      else val=0;
+
+      if(c.status==='realizada') receita+=val;
+      else if(c.status!=='cancelada') pendente+=val;
+
+      const statusColor={agendada:'#4a90d9',confirmada:'#2d6a4f',realizada:'#52b788',cancelada:'#e24b4a'};
+      rows.push({nome,data:c.data,status:c.status,val,plano:plan.label,convenio:plano.convenio,pid:p.id,cid:c.id,statusColor:statusColor[c.status]||'#888'});
+    });
+  });
+
+  document.getElementById('fin-receita').textContent='R$ '+receita.toLocaleString('pt-BR');
+  document.getElementById('fin-ativos').textContent=ativos;
+  document.getElementById('fin-pendente').textContent='R$ '+pendente.toLocaleString('pt-BR');
+
+  const lista=document.getElementById('fin-lista');
+  if(!rows.length){lista.innerHTML='<div class="nodata">Nenhum lançamento neste mês.<br>Cadastre planos nos pacientes.</div>';return;}
+
+  rows.sort((a,b)=>a.data.localeCompare(b.data));
+  lista.innerHTML='<div style="font-size:9px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.8px;margin-bottom:8px">LANÇAMENTOS DO MÊS</div>'+
+  rows.map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:5px;cursor:pointer" onclick="selPt('${r.pid}')">
+    <div style="flex:1">
+      <div style="font-size:11px;font-weight:500;color:var(--color-text-primary)">${r.nome}</div>
+      <div style="font-size:9px;color:var(--color-text-secondary);margin-top:1px">${new Date(r.data+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})} · ${r.plano}${r.convenio?' · '+r.convenio:''}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary)">${r.val?'R$ '+r.val.toLocaleString('pt-BR'):'—'}</div>
+      <div style="font-size:9px;font-weight:500;color:${r.statusColor};margin-top:2px">${r.status}</div>
+    </div>
+  </div>`).join('');
+}
+
+// ========== LEMBRETE SEXTA ==========
+function sendLembreteAll(){
+  const ativos = Object.values(pts).filter(p=>p.plano&&(p.plano.consultas_agendadas||[]).some(c=>c.status!=='cancelada'&&c.status!=='realizada'));
+  if(!ativos.length){alert('Nenhum paciente ativo com plano cadastrado.');return;}
+  const nomes = ativos.map(p=>p.fields?.['f-nome']||'paciente').join(', ');
+  if(!confirm('Enviar lembrete de fotos para '+ativos.length+' paciente(s) ativo(s):
+'+nomes+'
+
+Vai abrir o WhatsApp para cada um.'))return;
+
+  const msg = `Olá! 🌿 Tudo bem?
+
+É sexta-feira e chegou o momento do seu *check-in semanal*! 📸
+
+Por favor me envie suas fotos de:
+• Frente
+• Costa  
+• Lado direito
+
+Essas fotos são super importantes para acompanharmos sua evolução e ajustar seu plano quando necessário. 💪
+
+Qualquer dúvida é só chamar!
+— Nutr. Filipe Alves`;
+
+  ativos.forEach((p,i)=>{
+    const tel = p.fields?.['f-tel']?.replace(/\D/g,'')||'';
+    setTimeout(()=>{
+      if(tel) window.open('https://wa.me/55'+tel+'?text='+encodeURIComponent('Olá, '+(p.fields?.['f-nome']?.split(' ')[0]||'')+'! '+msg.slice(7)),'_blank');
+      else window.open('https://wa.me/?text='+encodeURIComponent('Olá, '+(p.fields?.['f-nome']?.split(' ')[0]||'')+'! '+msg.slice(7)),'_blank');
+    }, i*800);
+  });
+}
+
+// Override sw() to handle new tabs
+const _swOld = sw;
+function sw(tab){
+  const allTabs=['ficha','chat','plano','evol','agenda','financeiro'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',allTabs[i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  const panel=document.getElementById(tab+'-panel');
+  if(panel) panel.classList.add('on');
+  if(tab==='evol') renderEvol();
+  if(tab==='plano'){calcTMB();renderSub();}
+  if(tab==='agenda') renderAgenda();
+  if(tab==='financeiro'){initFinMes();renderFinanceiro();}
+}
+
+// Override selPt to also render agenda
+const _selPtOrig = selPt;
+function selPt(id){
+  _selPtOrig(id);
+  document.getElementById('nagenda').style.display='none';
+  document.getElementById('agenda-inner').style.display='flex';
+  renderAgenda();
+}
+
+// Init fin-mes on load
+setTimeout(()=>{initFinMes();},600);
+</script>
+
+</body>
+</html>
